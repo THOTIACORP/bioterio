@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo IA · Análise comportamental de roedores | Biot&eacute;rio Forte</title>
+  <meta name="description" content="Envie uma imagem ou vídeo (térmico ou normal) e receba a segmentação dos animais, partes do corpo, comportamentos sociais e métricas quantitativas.">
+  <link rel="canonical" href="https://bioterioforte.com.br/demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Biot&eacute;rio Forte">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Demo IA · Análise comportamental de roedores">
+  <meta property="og:description" content="Segmentação, partes do corpo, comportamento social e quantificação a partir de vídeos térmicos.">
+  <meta property="og:image" content="https://bioterioforte.com.br/og-v2.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f8fe">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <script>try{var t=localStorage.getItem("bf-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --bg:#f3f8fe; --surface:#fff; --soft:#eaf2fc; --fg:#0e2238; --muted:#566b82; --line:#dbe7f5; --blue:#2f6fe4; --green:#14804f; --red:#d03b3b; --amber:#b7791f; --shadow:0 14px 38px -16px rgba(14,34,56,.18); --display:"Bricolage Grotesque",Inter,system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+      --c1:#2f6fe4; --c2:#14804f; --c3:#e07b1a; --c4:#8b5cf6; --c5:#db2777; --c6:#0891b2; --grid:#e6eef8; }
+    :root[data-theme="dark"] { color-scheme:dark; --bg:#0a1626; --surface:#102036; --soft:#17304d; --fg:#e8f1fc; --muted:#92a8c2; --line:#1d3350; --blue:#6ea3ff; --green:#5fd09a; --red:#ff7b7b; --amber:#f2b552; --shadow:0 14px 40px -10px rgba(0,0,0,.45);
+      --c1:#6ea3ff; --c2:#5fd09a; --c3:#f5a35c; --c4:#b49bff; --c5:#ff7eb6; --c6:#4fd1e8; --grid:#1a2e48; }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0a1626; --surface:#102036; --soft:#17304d; --fg:#e8f1fc; --muted:#92a8c2; --line:#1d3350; --blue:#6ea3ff; --green:#5fd09a; --red:#ff7b7b; --amber:#f2b552; --shadow:0 14px 40px -10px rgba(0,0,0,.45);
+      --c1:#6ea3ff; --c2:#5fd09a; --c3:#f5a35c; --c4:#b49bff; --c5:#ff7eb6; --c6:#4fd1e8; --grid:#1a2e48; } }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background-color:var(--bg); color:var(--fg); font:400 16px/1.65 var(--body); background-image:linear-gradient(to right,rgba(47,111,228,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(47,111,228,.045) 1px,transparent 1px); background-size:32px 32px; }
+    .wrap { width:min(100% - 40px,1240px); margin-inline:auto; }
+    [hidden] { display:none !important; }
+    a { color:var(--blue); }
+    button,input,select { font:inherit; color:inherit; }
+    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+    /* topo */
+    .topbar { position:sticky; top:0; z-index:20; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(16px); }
+    .topbar-inner { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .brand { display:flex; align-items:center; gap:.7rem; color:var(--fg); text-decoration:none; font:700 1.05rem var(--display); }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; color:#fff; background:linear-gradient(135deg,var(--blue),#1d4ed8); box-shadow:0 6px 18px rgba(47,111,228,.25); }
+    .top-actions { display:flex; align-items:center; gap:.65rem; }
+    .back,.theme { min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.5rem .85rem; border:1px solid var(--line); border-radius:13px; color:var(--muted); background:var(--surface); font:600 .88rem var(--body); text-decoration:none; cursor:pointer; }
+    .theme { width:42px; padding:0; }
+    .theme svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+    .theme .ic-sun { display:none; }
+    :root[data-theme="dark"] .theme .ic-sun { display:block; } :root[data-theme="dark"] .theme .ic-moon { display:none; }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .theme .ic-sun { display:block; } :root:not([data-theme="light"]) .theme .ic-moon { display:none; } }
+
+    /* hero */
+    main { padding-block:clamp(2.2rem,5vw,4.2rem) 4rem; }
+    .eyebrow { display:inline-flex; align-items:center; gap:.55rem; padding:.45rem .9rem; border:1px solid rgba(47,111,228,.2); border-radius:999px; background:var(--soft); color:var(--blue); font:600 .75rem var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+    .eyebrow::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 15%,transparent); }
+    h1,h2,h3 { font-family:var(--display); line-height:1.08; letter-spacing:-.035em; }
+    h1 { margin:1.2rem 0 1rem; font-size:clamp(2.3rem,5.6vw,4.6rem); }
+    .gradient { background:linear-gradient(100deg,var(--blue),#38b994,var(--green)); background-clip:text; -webkit-background-clip:text; color:transparent; }
+    .lead { max-width:72ch; margin:0; color:var(--muted); font-size:clamp(1.05rem,2vw,1.22rem); line-height:1.7; }
+    .pipeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.9rem; margin-top:2.2rem; counter-reset:step; }
+    .pstep { position:relative; padding:1.1rem 1.1rem 1.15rem; border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:var(--shadow); }
+    .pstep::before { counter-increment:step; content:"0" counter(step); position:absolute; top:1rem; right:1.1rem; color:var(--line); font:700 1.6rem var(--display); }
+    .pstep .ico { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--soft); color:var(--blue); }
+    .pstep .ico svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .pstep h3 { margin:.75rem 0 .3rem; font-size:1.05rem; letter-spacing:-.015em; }
+    .pstep p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.55; }
+
+    /* área de trabalho */
+    .section-label { color:var(--blue); font:600 .76rem var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+    .work { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:1.2rem; margin-top:2.6rem; align-items:start; }
+    .card { border:1px solid var(--line); border-radius:24px; background:var(--surface); box-shadow:var(--shadow); padding:clamp(1rem,2.4vw,1.5rem); }
+    .card h2 { margin:.4rem 0 1rem; font-size:clamp(1.3rem,2.2vw,1.6rem); letter-spacing:-.02em; }
+    .drop { position:relative; display:grid; place-items:center; min-height:250px; padding:1.5rem; border:2px dashed color-mix(in srgb,var(--blue) 35%,var(--line)); border-radius:20px; background:radial-gradient(ellipse at center,var(--surface) 0%,var(--soft) 100%); text-align:center; cursor:pointer; transition:border-color .2s,background .2s,transform .2s; }
+    .drop:hover,.drop:focus-visible { border-color:var(--blue); outline:none; }
+    .drop.over { border-color:var(--green); transform:scale(1.005); background:color-mix(in srgb,var(--green) 8%,var(--soft)); }
+    .drop .big { width:58px; height:58px; margin:0 auto .8rem; display:grid; place-items:center; border-radius:18px; color:#fff; background:linear-gradient(135deg,var(--blue),#1d4ed8); box-shadow:0 10px 24px -8px rgba(47,111,228,.6); }
+    .drop .big svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .drop strong { display:block; font:700 1.15rem var(--display); letter-spacing:-.01em; }
+    .drop span { color:var(--muted); font-size:.92rem; }
+    .drop input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    .preview { display:grid; grid-template-columns:180px minmax(0,1fr) auto; gap:1rem; align-items:center; padding:.8rem; border:1px solid var(--line); border-radius:18px; background:var(--soft); }
+    .preview video,.preview img { width:180px; height:112px; object-fit:cover; border-radius:12px; background:#000; display:block; }
+    .preview .name { font-weight:700; word-break:break-all; }
+    .preview .meta { color:var(--muted); font:500 .8rem var(--mono); }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--muted); cursor:pointer; }
+    .icon-btn:hover { color:var(--red); border-color:var(--red); }
+
+    .settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.2rem; margin-top:1.3rem; }
+    .field label,.field .lbl { display:block; margin-bottom:.4rem; color:var(--muted); font:600 .72rem var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+    .field small { display:block; margin-top:.35rem; color:var(--muted); font-size:.78rem; line-height:1.4; }
+    .input,.select { width:100%; min-height:44px; padding:.55rem .8rem; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+    .input:focus,.select:focus { outline:2px solid color-mix(in srgb,var(--blue) 40%,transparent); border-color:var(--blue); }
+    .stepper { display:flex; align-items:stretch; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg); width:fit-content; }
+    .stepper button { width:44px; border:0; background:transparent; cursor:pointer; font-size:1.2rem; color:var(--muted); }
+    .stepper button:hover { background:var(--soft); color:var(--blue); }
+    .stepper output { min-width:52px; display:grid; place-items:center; font:700 1.05rem var(--display); border-inline:1px solid var(--line); }
+    .seg { display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+    .seg button { padding:.45rem .9rem; border:0; border-radius:9px; background:transparent; color:var(--muted); font-weight:600; cursor:pointer; }
+    .seg button[aria-pressed="true"] { background:var(--surface); color:var(--fg); box-shadow:0 2px 8px -2px rgba(14,34,56,.25); }
+    .field label.switch { margin:0; color:var(--fg); font:500 .92rem var(--body); letter-spacing:0; text-transform:none; }
+    .switch { display:flex; align-items:center; gap:.7rem; cursor:pointer; user-select:none; }
+    .switch input { appearance:none; width:44px; height:26px; border-radius:99px; background:var(--line); position:relative; cursor:pointer; transition:background .2s; flex:none; }
+    .switch input::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); transition:transform .2s; }
+    .switch input:checked { background:var(--green); }
+    .switch input:checked::after { transform:translateX(18px); }
+    .range { display:flex; align-items:center; gap:.7rem; }
+    .range input { flex:1; accent-color:var(--blue); }
+    .range output { min-width:44px; font:600 .85rem var(--mono); color:var(--blue); }
+    details.adv { grid-column:1/-1; border:1px solid var(--line); border-radius:14px; padding:.2rem .9rem; background:var(--bg); }
+    details.adv summary { cursor:pointer; padding:.6rem 0; color:var(--muted); font:600 .8rem var(--mono); letter-spacing:.05em; text-transform:uppercase; }
+    details.adv .settings { margin:.2rem 0 1rem; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1.4rem; }
+    .btn { min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:.55rem; padding:.75rem 1.25rem; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--fg); font-weight:700; text-decoration:none; cursor:pointer; transition:transform .15s,box-shadow .15s,background .15s; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .btn.primary { border-color:transparent; color:#fff; background:linear-gradient(120deg,var(--blue),#1d4ed8); box-shadow:0 12px 26px -12px rgba(47,111,228,.8); }
+    .btn.primary:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+    .btn.ghost { background:transparent; }
+    .btn.small { min-height:38px; padding:.45rem .8rem; font-size:.85rem; border-radius:11px; }
+    .hint { color:var(--muted); font-size:.86rem; }
+
+    /* status da API */
+    .status { display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border:1px solid var(--line); border-radius:14px; background:var(--bg); font-weight:600; }
+    .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:none; }
+    .dot.ok { background:var(--green); box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent); }
+    .dot.bad { background:var(--red); box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 16%,transparent); }
+    .dot.wait { background:var(--amber); animation:pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity:.35; } }
+    .api-row { display:flex; gap:.5rem; margin-top:.8rem; }
+    .api-row .input { font:500 .85rem var(--mono); }
+    .kv { display:grid; grid-template-columns:auto 1fr; gap:.35rem .9rem; margin:1rem 0 0; font-size:.88rem; }
+    .kv dt { color:var(--muted); font:600 .72rem var(--mono); letter-spacing:.05em; text-transform:uppercase; padding-top:.15rem; }
+    .kv dd { margin:0; }
+    .chips { display:flex; flex-wrap:wrap; gap:.35rem; }
+    .chip { display:inline-flex; align-items:center; gap:.35rem; padding:.2rem .55rem; border:1px solid var(--line); border-radius:99px; background:var(--soft); font-size:.78rem; }
+    .chip b { font:600 .7rem var(--mono); color:var(--muted); }
+    .offline-box { margin-top:1rem; padding:1rem; border:1px dashed var(--line); border-radius:16px; background:var(--bg); font-size:.9rem; color:var(--muted); }
+    .offline-box ol { margin:.5rem 0 .8rem; padding-left:1.2rem; }
+    code,.code { font-family:var(--mono); font-size:.84em; }
+    code { padding:.1rem .35rem; border-radius:6px; background:var(--soft); }
+    pre.code { margin:.6rem 0 0; padding:.9rem 1rem; overflow:auto; border-radius:14px; background:#0b1a2d; color:#d7e6f8; line-height:1.6; }
+
+    /* progresso */
+    .progress-card { margin-top:1.2rem; }
+    .bar { height:10px; border-radius:99px; background:var(--soft); overflow:hidden; }
+    .bar > i { display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--blue),#38b994,var(--green)); transition:width .4s ease; }
+    .bar.indeterminate > i { width:35% !important; animation:slide 1.2s ease-in-out infinite; }
+    @keyframes slide { 0% { transform:translateX(-100%); } 100% { transform:translateX(300%); } }
+    .steps { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; margin:1rem 0 .9rem; padding:0; list-style:none; }
+    .steps li { position:relative; padding-top:.9rem; color:var(--muted); font:600 .7rem var(--mono); letter-spacing:.03em; text-transform:uppercase; text-align:center; }
+    .steps li::before { content:""; position:absolute; top:0; left:0; right:0; height:4px; border-radius:99px; background:var(--line); }
+    .steps li.done { color:var(--green); } .steps li.done::before { background:var(--green); }
+    .steps li.now { color:var(--blue); } .steps li.now::before { background:var(--blue); animation:pulse 1.2s infinite; }
+    .prog-meta { display:flex; justify-content:space-between; gap:1rem; color:var(--muted); font:500 .82rem var(--mono); }
+    .alert { margin-top:1rem; padding:.9rem 1rem; border:1px solid color-mix(in srgb,var(--red) 40%,var(--line)); border-left:4px solid var(--red); border-radius:0 14px 14px 0; background:color-mix(in srgb,var(--red) 6%,var(--surface)); }
+    .alert.warn { border-color:color-mix(in srgb,var(--amber) 45%,var(--line)); border-left-color:var(--amber); background:color-mix(in srgb,var(--amber) 7%,var(--surface)); }
+    .alert.info { border-color:color-mix(in srgb,var(--blue) 35%,var(--line)); border-left-color:var(--blue); background:color-mix(in srgb,var(--blue) 6%,var(--surface)); }
+
+    /* resultados */
+    #results { margin-top:3rem; scroll-margin-top:90px; }
+    .res-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem; }
+    .res-head > div { min-width:0; max-width:100%; }
+    .res-head h2 { overflow-wrap:anywhere; margin:.5rem 0 .4rem; font-size:clamp(1.7rem,3vw,2.4rem); }
+    .badges { display:flex; flex-wrap:wrap; gap:.4rem; }
+    .badge { padding:.25rem .6rem; border:1px solid var(--line); border-radius:99px; background:var(--surface); color:var(--muted); font:600 .74rem var(--mono); }
+    .badge.green { color:var(--green); border-color:color-mix(in srgb,var(--green) 40%,var(--line)); }
+    .badge.amber { color:var(--amber); border-color:color-mix(in srgb,var(--amber) 45%,var(--line)); }
+    .kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.9rem; margin-top:1.4rem; }
+    .kpi { padding:1rem 1.05rem; border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:var(--shadow); }
+    .kpi .k { color:var(--blue); font:600 .68rem var(--mono); letter-spacing:.07em; text-transform:uppercase; }
+    .kpi .v { margin-top:.35rem; font:700 clamp(1.5rem,2.6vw,2rem)/1.1 var(--display); letter-spacing:-.03em; }
+    .kpi .v small { font:600 .9rem var(--body); color:var(--muted); letter-spacing:0; margin-left:.15rem; }
+    .kpi .s { margin-top:.25rem; color:var(--muted); font-size:.8rem; }
+    .media { margin-top:1.2rem; display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:1.2rem; align-items:start; }
+    .player { position:relative; overflow:hidden; border-radius:20px; background:#06101c; border:1px solid var(--line); aspect-ratio:16/10; display:grid; place-items:center; }
+    .player video,.player img { width:100%; height:100%; object-fit:contain; display:block; }
+    .player .ph { color:#9fb3cc; text-align:center; padding:2rem; font-size:.92rem; }
+    .player .ph img { opacity:.9; }
+    .now-box h3 { margin:.2rem 0 .8rem; font-size:1.1rem; letter-spacing:-.01em; }
+    .now-list { display:flex; flex-direction:column; gap:.45rem; min-height:60px; }
+    .now-item { display:flex; align-items:center; gap:.55rem; padding:.5rem .7rem; border-radius:12px; background:var(--soft); font-weight:600; font-size:.92rem; }
+    .now-empty { color:var(--muted); font-size:.9rem; }
+    .downloads { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+
+    .tabs { display:flex; flex-wrap:wrap; gap:.35rem; margin:2rem 0 1rem; padding:4px; border:1px solid var(--line); border-radius:16px; background:var(--surface); width:fit-content; max-width:100%; }
+    .tabs button { padding:.55rem 1rem; border:0; border-radius:12px; background:transparent; color:var(--muted); font-weight:700; cursor:pointer; }
+    .tabs button[aria-selected="true"] { background:var(--soft); color:var(--blue); }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
+    .chart-card h3 { margin:.2rem 0 .2rem; font-size:1.08rem; letter-spacing:-.01em; }
+    .chart-card p.sub { margin:0 0 .8rem; color:var(--muted); font-size:.85rem; }
+    .chart { position:relative; width:100%; }
+    .chart svg { display:block; width:100%; height:auto; overflow:visible; }
+    .chart .tick { fill:var(--muted); font:500 10.5px var(--mono); }
+    .chart .gridl { stroke:var(--grid); stroke-width:1; }
+    .chart .axis { stroke:var(--line); }
+    .tip { position:absolute; z-index:5; pointer-events:none; padding:.45rem .6rem; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); font-size:.8rem; white-space:nowrap; transform:translate(-50%,-110%); }
+    .tip b { font:600 .72rem var(--mono); color:var(--muted); display:block; margin-bottom:.15rem; }
+    .legend { display:flex; flex-wrap:wrap; gap:.8rem; margin-top:.6rem; color:var(--muted); font-size:.82rem; }
+    .legend span { display:inline-flex; align-items:center; gap:.35rem; }
+    .sw { width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:16px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th,td { padding:.65rem .8rem; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th:first-child,td:first-child { text-align:left; }
+    th { background:var(--soft); color:var(--muted); font:600 .68rem var(--mono); letter-spacing:.05em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:0; }
+    td .unit { color:var(--muted); font-size:.78rem; margin-left:.15rem; }
+    .aid { display:inline-flex; align-items:center; gap:.45rem; font-weight:700; }
+    .hbar { display:grid; grid-template-columns:minmax(120px,190px) minmax(0,1fr) 92px; gap:.7rem; align-items:center; margin:.45rem 0; font-size:.88rem; }
+    .hbar .track { height:22px; border-radius:7px; background:var(--soft); overflow:hidden; }
+    .hbar .fill { height:100%; border-radius:7px; }
+    .hbar .val { text-align:right; font:600 .8rem var(--mono); }
+    .hbar .lab small { display:block; color:var(--muted); font:500 .7rem var(--mono); }
+    .heat-wrap { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr); gap:1.2rem; align-items:start; }
+    canvas.heat { width:100%; height:auto; border-radius:16px; border:1px solid var(--line); background:#06101c; display:block; }
+    .disp-wrap { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:1.2rem; align-items:start; }
+    canvas.disp { width:100%; height:auto; display:block; border-radius:16px; border:1px solid var(--line); background:#fff; }
+    .scrub { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.8rem; align-items:center; margin-top:1rem; }
+    .scrub .ranges { display:grid; gap:.25rem; }
+    .scrub .ranges label { display:grid; grid-template-columns:46px minmax(0,1fr) 52px; gap:.5rem; align-items:center; color:var(--muted); font:600 .7rem var(--mono); text-transform:uppercase; letter-spacing:.05em; }
+    .scrub input[type=range] { width:100%; accent-color:var(--blue); }
+    .scrub output { font:600 .78rem var(--mono); color:var(--fg); text-align:right; }
+    .play { width:46px; height:46px; display:grid; place-items:center; border:0; border-radius:50%; color:#fff; background:linear-gradient(135deg,var(--blue),#1d4ed8); cursor:pointer; box-shadow:0 8px 18px -8px rgba(47,111,228,.8); }
+    .play svg { width:18px; height:18px; fill:currentColor; }
+    .parts { display:flex; flex-wrap:wrap; gap:.45rem; }
+    .part { display:inline-flex; align-items:center; gap:.45rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:11px; background:var(--bg); font-weight:600; font-size:.88rem; cursor:pointer; }
+    .part[aria-pressed="false"] { opacity:.45; }
+    .part[aria-pressed="false"] .sw { background:var(--line) !important; }
+    .ctl { margin-bottom:1rem; }
+    .ctl .lbl { display:block; margin-bottom:.4rem; color:var(--muted); font:600 .72rem var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+    .note { margin-top:1rem; color:var(--muted); font-size:.85rem; line-height:1.55; }
+    .empty { padding:2rem; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:16px; }
+
+    /* seções finais */
+    .about { margin-top:4rem; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
+    .about h2 { margin:.6rem 0 .8rem; font-size:clamp(1.4rem,2.4vw,1.9rem); }
+    .about p,.about li { color:var(--muted); font-size:.95rem; }
+    .about ul { padding-left:1.1rem; margin:.4rem 0; }
+    .closing { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2rem; margin-top:3rem; padding:clamp(1.5rem,4vw,3rem); border-radius:28px; color:#fff; background:linear-gradient(120deg,#102e54,#0e7755); box-shadow:0 22px 54px -22px rgba(14,34,56,.55); }
+    .closing h2 { margin:0 0 .6rem; font-size:clamp(1.6rem,3vw,2.4rem); }
+    .closing p { max-width:70ch; margin:0; color:#d5e6f4; }
+    .contact-link { padding:.9rem 1.2rem; border-radius:15px; background:#fff; color:#0e2238; font-weight:700; text-decoration:none; white-space:nowrap; }
+    footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding:1.5rem 0 2.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.84rem; }
+    footer a { color:inherit; text-decoration:none; }
+
+    @media (max-width:1100px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:960px) { .work,.media,.heat-wrap,.disp-wrap,.about { grid-template-columns:1fr; } .pipeline { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2 { grid-template-columns:1fr; } }
+    @media (max-width:640px) {
+      .wrap { width:min(100% - 28px,1240px); } .back span { display:none; } .back { width:42px; padding:0; }
+      .pipeline,.settings { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .preview { grid-template-columns:1fr auto; } .preview video,.preview img { grid-column:1/-1; width:100%; height:180px; }
+      .steps { grid-template-columns:repeat(3,minmax(0,1fr)); } .closing { grid-template-columns:1fr; } .contact-link { width:fit-content; }
+      .hbar { grid-template-columns:100px minmax(0,1fr) 70px; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+    @media print {
+      body { background:#fff; } .topbar,.work,.pipeline,.hero-sec,.about,.closing,.tabs,.downloads,.no-print,footer { display:none !important; }
+      #results { margin-top:0; } .panel { display:block !important; page-break-inside:avoid; margin-bottom:1.5rem; } .card,.kpi { box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M7 10h10M7 14h6"></path></svg></span>
+        Biot&eacute;rio Forte
+      </a>
+      <div class="top-actions">
+        <a class="back" href="../index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg><span>Voltar ao site</span></a>
+        <button class="theme" id="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-sec" aria-labelledby="headline">
+      <span class="eyebrow">Demo &middot; Visão computacional</span>
+      <h1 id="headline">Análise comportamental de roedores <span class="gradient">a partir de imagem e vídeo térmico.</span></h1>
+      <p class="lead">Envie uma imagem ou um vídeo filmado de cima. A IA segmenta cada animal, localiza nariz, centro do corpo e base da cauda, mantém a identidade ao longo do tempo, classifica interações sociais com modelos treinados nos dados da competição MABe e devolve tudo quantificado: deslocamento, velocidade, imobilidade, ocupação, contato, comportamentos e intensidade térmica.</p>
+      <div class="pipeline" aria-label="Etapas da análise">
+        <article class="pstep"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M8 15c1.5-3 3-4.5 4.5-4.5S15.5 12 16 13"/><circle cx="9" cy="9" r="1.2"/></svg></span><h3>Segmentação</h3><p>YOLO-seg treinado em imagens térmicas e normais recorta cada animal.</p></article>
+        <article class="pstep"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg></span><h3>Partes do corpo</h3><p>Nariz, centro e base da cauda extraídos da forma da máscara.</p></article>
+        <article class="pstep"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3 19c.7-3 2.7-4.6 5-4.6S12.3 16 13 19M14 18.5c.5-2.3 1.8-3.6 3.5-3.6S20.4 16 21 18.5"/></svg></span><h3>Comportamento</h3><p>Classificadores treinados nos dados da MABe detectam ações sociais e individuais.</p></article>
+        <article class="pstep"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16.5V11M12 16.5V6.5M17 16.5v-8"/></svg></span><h3>Quantificação</h3><p>Métricas por animal, por par e por ação, com gráficos e CSVs.</p></article>
+      </div>
+    </section>
+
+    <section class="work" aria-label="Enviar arquivo para análise">
+      <div class="card">
+        <span class="section-label">01 · Arquivo</span>
+        <h2>Imagem ou vídeo para analisar</h2>
+        <label class="drop" id="drop" tabindex="0">
+          <input id="file" type="file" accept="image/*,video/*,.tif,.tiff,.avi,.mkv,.mov" aria-label="Escolher imagem ou vídeo">
+          <div>
+            <div class="big"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+            <strong>Arraste o arquivo aqui ou clique para escolher</strong>
+            <span>Vídeo: MP4, AVI, MOV, MKV &middot; Imagem: JPG, PNG, TIFF (inclusive 16 bits)</span>
+          </div>
+        </label>
+        <div class="preview" id="preview" hidden>
+          <div id="preview-media"></div>
+          <div><div class="name" id="pv-name"></div><div class="meta" id="pv-meta"></div></div>
+          <button class="icon-btn" id="pv-clear" type="button" aria-label="Remover arquivo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="lbl" id="lbl-n">Animais no vídeo</span>
+            <div class="stepper" role="group" aria-labelledby="lbl-n"><button type="button" id="n-minus" aria-label="Menos">−</button><output id="n-val">2</output><button type="button" id="n-plus" aria-label="Mais">+</button></div>
+            <small>Quantos animais aparecem ao mesmo tempo.</small>
+          </div>
+          <div class="field">
+            <span class="lbl" id="lbl-sp">Espécie</span>
+            <div class="seg" role="group" aria-labelledby="lbl-sp"><button type="button" data-sp="mouse" aria-pressed="true">Camundongo</button><button type="button" data-sp="rat" aria-pressed="false">Rato</button></div>
+            <small>Usada para a escala automática e os limiares.</small>
+          </div>
+          <div class="field">
+            <label for="ppc">Escala (pixels por cm)</label>
+            <input class="input" id="ppc" type="number" min="0.1" step="0.1" placeholder="automática">
+            <small>Ex.: largura da arena em pixels ÷ largura em cm. Vazio = estimada pelo tamanho do animal.</small>
+          </div>
+          <div class="field">
+            <label for="maxs">Trecho analisado</label>
+            <select class="select" id="maxs">
+              <option value="">Vídeo inteiro</option><option value="30">Primeiros 30 s</option><option value="60">Primeiro 1 min</option>
+              <option value="120">Primeiros 2 min</option><option value="300">Primeiros 5 min</option><option value="600">Primeiros 10 min</option>
+            </select>
+            <small>Use um trecho curto para testar antes do vídeo completo.</small>
+          </div>
+          <div class="field">
+            <span class="lbl">Imagem térmica</span>
+            <label class="switch"><input id="gray" type="checkbox" checked><span>Converter para tons de cinza</span></label>
+            <small>Deixe ligado para vídeo térmico com paleta de cores.</small>
+          </div>
+          <div class="field">
+            <label for="conf">Confiança mínima</label>
+            <div class="range"><input id="conf" type="range" min="0.1" max="0.9" step="0.05" value="0.35"><output id="conf-val">0,35</output></div>
+            <small>Diminua se algum animal não for detectado.</small>
+          </div>
+          <details class="adv">
+            <summary>Ajustes avançados</summary>
+            <div class="settings">
+              <div class="field"><label for="immob">Limiar de imobilidade (cm/s)</label><input class="input" id="immob" type="number" min="0.1" step="0.1" placeholder="padrão da espécie"><small>Abaixo disso o animal conta como imóvel. Padrão: 2 (camundongo), 3 (rato).</small></div>
+              <div class="field"><label for="contact">Distância de contato (cm)</label><input class="input" id="contact" type="number" min="0.1" step="0.1" placeholder="padrão da espécie"><small>Menor distância entre os pontos de dois animais. Padrão: 2,5 (camundongo), 5 (rato).</small></div>
+              <div class="field"><span class="lbl">Vídeo anotado</span><label class="switch"><input id="render" type="checkbox" checked><span>Gerar vídeo com máscaras e ações</span></label><small>Desligar deixa a análise mais rápida.</small></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="run" type="button" disabled><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Analisar</button>
+          <button class="btn ghost" id="example" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16.5V11M12 16.5V6.5M17 16.5v-8"/></svg>Ver resultado de exemplo</button>
+          <span class="hint" id="run-hint">Escolha um arquivo para começar.</span>
+        </div>
+
+        <div class="progress-card" id="progress" hidden aria-live="polite">
+          <ol class="steps" id="steps">
+            <li data-s="envio">Envio</li><li data-s="segmentando">Segmentação</li><li data-s="pontos do corpo">Pontos</li>
+            <li data-s="comportamentos">Ações</li><li data-s="quantificando">Métricas</li><li data-s="gerando vídeo">Vídeo</li>
+          </ol>
+          <div class="bar" id="bar"><i></i></div>
+          <div class="prog-meta" style="margin-top:.6rem"><span id="prog-msg">Enviando…</span><span id="prog-time">0 s</span></div>
+        </div>
+        <div class="alert" id="err" hidden role="alert"></div>
+      </div>
+
+      <aside class="card" aria-label="Servidor de análise">
+        <span class="section-label">02 · Servidor de IA</span>
+        <h2>Conexão com a API</h2>
+        <div class="status"><span class="dot wait" id="api-dot"></span><span id="api-text">Verificando…</span></div>
+        <div class="api-row">
+          <input class="input" id="api-url" type="url" spellcheck="false" aria-label="Endereço da API">
+          <button class="btn small" id="api-connect" type="button">Conectar</button>
+        </div>
+        <dl class="kv" id="api-info" hidden>
+          <dt>GPU</dt><dd id="i-gpu">—</dd>
+          <dt>Fila</dt><dd id="i-queue">—</dd>
+          <dt>Segmentação</dt><dd id="i-seg">—</dd>
+          <dt>Ações</dt><dd><div class="chips" id="i-acts"></div></dd>
+        </dl>
+        <div class="offline-box" id="api-off" hidden>
+          <strong style="color:var(--fg)">A API não está respondendo.</strong> A análise roda num computador com o modelo treinado. Para ligar:
+          <ol>
+            <li>Extraia o <code>rodent_behavior_model.zip</code> em <code>api/model</code>.</li>
+            <li>Dê dois cliques em <code>api/run_api.bat</code> (Windows) ou rode <code>api/run_api.sh</code>.</li>
+            <li>Abra <code>http://localhost:8000/demo/</code> ou clique em <em>Conectar</em>.</li>
+          </ol>
+          Enquanto isso, veja um <a href="#" id="example2">resultado de exemplo</a>.
+        </div>
+      </aside>
+    </section>
+
+    <section id="results" hidden aria-labelledby="res-title">
+      <div class="res-head">
+        <div>
+          <span class="section-label">03 · Resultado</span>
+          <h2 id="res-title">Análise</h2>
+          <div class="badges" id="res-badges"></div>
+        </div>
+        <div class="no-print" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn small" id="print" type="button"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>Relatório PDF</button>
+          <button class="btn small" id="new" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova análise</button>
+        </div>
+      </div>
+      <div class="alert info" id="res-example" hidden><strong>Exemplo ilustrativo.</strong> Dados sintéticos de dois camundongos em 5 minutos, gerados para mostrar como o resultado fica. Envie seu arquivo com a API ligada para ver a análise real.</div>
+      <div class="alert warn" id="res-warn" hidden></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="media">
+        <div class="player" id="player"></div>
+        <div class="card now-box">
+          <span class="section-label" id="side-label">Agora no vídeo</span>
+          <h3 id="side-title">Comportamentos no instante atual</h3>
+          <div class="now-list" id="now-list"><span class="now-empty">Dê play no vídeo.</span></div>
+          <div class="downloads" id="downloads"></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panels"></div>
+    </section>
+
+    <section class="about" aria-label="Como funciona">
+      <div class="card">
+        <span class="section-label">Métricas</span>
+        <h2>O que é quantificado</h2>
+        <ul>
+          <li><strong>Deslocamento:</strong> mapa da trajetória da cabeça, do corpo e da cauda de cada animal, com o deslocamento total de cada parte em cm e pixels, para o vídeo inteiro ou um trecho.</li>
+          <li><strong>Por animal:</strong> distância percorrida, velocidade média, máxima e percentil 95, tempo em movimento e imóvel, episódios de imobilidade (≥ 1 s), tempo e entradas na zona central, comprimento corporal, intensidade térmica média e máxima.</li>
+          <li><strong>Por par:</strong> distância média e mínima, tempo e episódios de contato, contato nariz-nariz, latência até o primeiro contato.</li>
+          <li><strong>Comportamentos:</strong> episódios, tempo total, % do tempo, duração média e latência de cada ação, por agente e alvo.</li>
+          <li><strong>Imagem:</strong> área (cm²), comprimento, largura e intensidade térmica de cada animal.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="section-label">Limites</span>
+        <h2>Como ler os resultados</h2>
+        <ul>
+          <li>O vídeo deve ser filmado de cima, como nos dados da MABe.</li>
+          <li>Sem a escala informada, as medidas em cm são estimadas pelo tamanho médio do animal. Para valores absolutos, informe os pixels por cm.</li>
+          <li>A intensidade térmica é relativa (níveis de cinza), não temperatura calibrada.</li>
+          <li>A zona central é o retângulo com os 50% centrais da área ocupada pelos animais.</li>
+          <li>Ações finas (ex.: cheirar região genital vs. corpo) são menos confiáveis. Confira trechos do vídeo anotado antes de usar em estudos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div><h2>Quer usar no seu biotério?</h2><p>A mesma análise roda em tempo real nas tampas inteligentes do Biotério Forte, com termografia contínua e auditoria automatizada. Fale com a equipe para validar com os seus vídeos.</p></div>
+      <a class="contact-link" href="mailto:founder@thotiacorp.com.br?subject=Demo%20IA%20%7C%20An%C3%A1lise%20comportamental">Conversar com a equipe &rarr;</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html">&larr; Voltar ao site</a><span>Biot&eacute;rio Forte &middot; Protótipo em validação, não é um produto certificado.</span></footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement;
+
+  /* ---------------- tema (mesma chave do site) ---------------- */
+  function curTheme() { var t = root.getAttribute("data-theme"); return t || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); }
+  function themeMeta() { var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", curTheme() === "dark" ? "#0a1626" : "#f3f8fe"); }
+  themeMeta();
+  $("#theme-toggle").addEventListener("click", function () {
+    var n = curTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", n);
+    try { localStorage.setItem("bf-theme", n); } catch (e) {}
+    themeMeta(); if (state.result) rerenderCharts();
+  });
+
+  /* ---------------- formatação ---------------- */
+  var nf = function (v, d) { if (v === null || v === undefined || !isFinite(v)) return "—"; return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  function fmtTime(s) { if (s === null || s === undefined || !isFinite(s)) return "—"; s = Math.max(0, s); var m = Math.floor(s / 60), r = s - m * 60; return m ? m + " min " + nf(r, 0) + " s" : nf(s, s < 10 ? 1 : 0) + " s"; }
+  function fmtClock(s) { var m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ":" + (r < 10 ? "0" : "") + r; }
+  function fmtBytes(b) { return b > 1e9 ? nf(b / 1e9, 2) + " GB" : b > 1e6 ? nf(b / 1e6, 1) + " MB" : nf(b / 1e3, 0) + " KB"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function animalColor(id) { return cssVar("--c" + (((id - 1) % 6) + 1)); }
+
+  var ACTIONS = {
+    sniff: "Cheirar", sniffgenital: "Cheirar região genital", sniffface: "Cheirar face", sniffbody: "Cheirar corpo",
+    approach: "Aproximação", attack: "Ataque", chase: "Perseguição", mount: "Monta", avoid: "Esquiva", escape: "Fuga",
+    rear: "Empinar (rearing)", selfgroom: "Autolimpeza", allogroom: "Limpeza do outro", dig: "Cavar", freeze: "Congelamento",
+    huddle: "Agrupamento", follow: "Seguir", defend: "Defesa", submit: "Submissão", climb: "Escalar", tussle: "Luta",
+    dominance: "Dominância", intromit: "Intromissão", ejaculate: "Ejaculação", disengage: "Afastamento", flinch: "Sobressalto",
+    biteobject: "Morder objeto", exploreobject: "Explorar objeto", run: "Correr", shepherd: "Pastorear", dominancemount: "Monta de dominância",
+    attemptmount: "Tentativa de monta", reciprocalsniff: "Cheirar recíproco", other: "Outro"
+  };
+  function actName(a) { return ACTIONS[a] || (a.charAt(0).toUpperCase() + a.slice(1)); }
+  var actColorCache = {};
+  function actColor(a) {
+    if (!actColorCache[a]) { var keys = Object.keys(actColorCache).length; actColorCache[a] = ["--c1", "--c3", "--c2", "--c4", "--c5", "--c6"][keys % 6]; }
+    return cssVar(actColorCache[a]);
+  }
+  function animalTag(id) { return '<span class="aid"><span class="sw" style="background:' + animalColor(id) + '"></span>#' + id + "</span>"; }
+
+  /* ---------------- estado ---------------- */
+  var state = { api: null, health: null, file: null, nAnimals: 2, species: "mouse", job: null, result: null, base: "", example: false, polling: null, t0: 0, charts: [] };
+
+  /* ---------------- API ---------------- */
+  var apiInput = $("#api-url");
+  function defaultApi() {
+    try { var s = localStorage.getItem("bf-api"); if (s) return s; } catch (e) {}
+    var h = location.hostname;
+    if (location.protocol.indexOf("http") === 0 && (h === "localhost" || h === "127.0.0.1" || /^\d+\.\d+\.\d+\.\d+$/.test(h))) return location.origin;
+    return "http://localhost:8000";
+  }
+  function setApiStatus(kind, text) { $("#api-dot").className = "dot " + kind; $("#api-text").textContent = text; }
+  function fetchT(url, opts, ms) {
+    var c = new AbortController(); var t = setTimeout(function () { c.abort(); }, ms || 5000);
+    opts = opts || {}; opts.signal = c.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(t); });
+  }
+  function checkApi(url) {
+    url = (url || apiInput.value || "").trim().replace(/\/+$/, "");
+    if (!url) return;
+    apiInput.value = url; setApiStatus("wait", "Conectando…");
+    return fetchT(url + "/api/health", {}, 5000).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (h) {
+      state.api = url; state.health = h;
+      try { localStorage.setItem("bf-api", url); } catch (e) {}
+      var ok = h.model && h.model.segmentation;
+      setApiStatus(ok ? "ok" : "bad", ok ? "Online · pronta para analisar" : "Online, mas sem modelo de segmentação");
+      $("#api-off").hidden = true; $("#api-info").hidden = false;
+      $("#i-gpu").textContent = h.gpu && h.gpu.available ? h.gpu.name + (h.gpu.count > 1 ? " ×" + h.gpu.count : "") : "Não (CPU, mais lento)";
+      $("#i-queue").textContent = h.queue ? h.queue + " análise(s) em andamento" : "Livre";
+      var sm = h.model.seg_metrics; $("#i-seg").textContent = ok ? (sm && sm.mask_mAP50 != null ? "mAP50 da máscara: " + nf(sm.mask_mAP50, 2) : "Carregada") : "Modelo não encontrado";
+      var chips = [];
+      ["pair", "self"].forEach(function (k) { var a = (h.model.actions || {})[k] || {}; Object.keys(a).sort().forEach(function (n) { chips.push('<span class="chip" title="F1 na validação: ' + a[n] + '">' + esc(actName(n)) + " <b>" + (k === "pair" ? "par" : "ind.") + "</b></span>"); }); });
+      $("#i-acts").innerHTML = chips.join("") || '<span class="hint">Sem modelo de comportamento: só locomoção e contato.</span>';
+      updateRunButton();
+      return h;
+    }).catch(function () {
+      state.api = null; state.health = null;
+      setApiStatus("bad", "Offline em " + url.replace(/^https?:\/\//, ""));
+      $("#api-off").hidden = false; $("#api-info").hidden = true; updateRunButton();
+    });
+  }
+  apiInput.value = defaultApi();
+  $("#api-connect").addEventListener("click", function () { checkApi(); });
+  apiInput.addEventListener("keydown", function (e) { if (e.key === "Enter") checkApi(); });
+
+  /* ---------------- arquivo ---------------- */
+  var IMG = /\.(jpe?g|png|bmp|tiff?|webp)$/i, VID = /\.(mp4|avi|mov|mkv|m4v|wmv|mpe?g)$/i;
+  var drop = $("#drop"), fileInput = $("#file");
+  function setFile(f) {
+    if (!f) return;
+    if (!IMG.test(f.name) && !VID.test(f.name)) { showError("Formato não suportado: " + f.name + ". Envie uma imagem (JPG, PNG, TIFF) ou um vídeo (MP4, AVI, MOV, MKV)."); return; }
+    hideError(); state.file = f;
+    var isVid = VID.test(f.name), box = $("#preview-media"); box.innerHTML = "";
+    var url = URL.createObjectURL(f);
+    if (isVid) {
+      var v = document.createElement("video"); v.src = url; v.muted = true; v.playsInline = true; v.preload = "metadata";
+      v.addEventListener("loadedmetadata", function () { $("#pv-meta").textContent = "Vídeo · " + fmtBytes(f.size) + " · " + fmtClock(v.duration) + " · " + v.videoWidth + "×" + v.videoHeight; try { v.currentTime = Math.min(1, v.duration / 3); } catch (e) {} });
+      v.addEventListener("error", function () { box.innerHTML = '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E">'; $("#pv-meta").textContent = "Vídeo · " + fmtBytes(f.size) + " · prévia indisponível neste navegador (a análise funciona)"; });
+      box.appendChild(v);
+    } else {
+      var im = new Image(); im.alt = "Prévia"; im.src = url;
+      im.onload = function () { $("#pv-meta").textContent = "Imagem · " + fmtBytes(f.size) + " · " + im.naturalWidth + "×" + im.naturalHeight; };
+      im.onerror = function () { $("#pv-meta").textContent = "Imagem · " + fmtBytes(f.size) + " · prévia indisponível (TIFF), a análise funciona"; };
+      box.appendChild(im);
+    }
+    $("#pv-name").textContent = f.name; $("#pv-meta").textContent = (isVid ? "Vídeo · " : "Imagem · ") + fmtBytes(f.size);
+    drop.hidden = true; $("#preview").hidden = false; updateRunButton();
+  }
+  fileInput.addEventListener("change", function () { setFile(fileInput.files[0]); });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+  $("#pv-clear").addEventListener("click", function () { state.file = null; fileInput.value = ""; $("#preview").hidden = true; drop.hidden = false; updateRunButton(); });
+
+  /* ---------------- ajustes ---------------- */
+  function setN(n) { state.nAnimals = Math.max(1, Math.min(6, n)); $("#n-val").textContent = state.nAnimals; }
+  $("#n-minus").addEventListener("click", function () { setN(state.nAnimals - 1); });
+  $("#n-plus").addEventListener("click", function () { setN(state.nAnimals + 1); });
+  $$("[data-sp]").forEach(function (b) { b.addEventListener("click", function () { state.species = b.getAttribute("data-sp"); $$("[data-sp]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); }); });
+  $("#conf").addEventListener("input", function () { $("#conf-val").textContent = nf(Number(this.value), 2); });
+
+  function updateRunButton() {
+    var run = $("#run"), hint = $("#run-hint"), busy = !!state.polling;
+    run.disabled = !(state.file && state.api && state.health && state.health.model.segmentation) || busy;
+    hint.textContent = busy ? "Analisando…" : !state.file ? "Escolha um arquivo para começar." : !state.api ? "Conecte a API para analisar." : !(state.health && state.health.model.segmentation) ? "A API está sem o modelo." : "Tudo pronto.";
+  }
+
+  /* ---------------- envio + acompanhamento ---------------- */
+  function showError(msg) { var e = $("#err"); e.textContent = msg; e.hidden = false; }
+  function hideError() { $("#err").hidden = true; }
+  var STEP_ORDER = ["envio", "preparando", "segmentando", "pontos do corpo", "comportamentos", "quantificando", "gerando vídeo", "concluído"];
+  function setStage(stage) {
+    var idx = STEP_ORDER.indexOf(stage === "preparando" ? "segmentando" : stage);
+    $$("#steps li").forEach(function (li) { var i = STEP_ORDER.indexOf(li.getAttribute("data-s")); li.className = i < idx || stage === "concluído" ? "done" : i === idx ? "now" : ""; });
+  }
+  function setProgress(frac, msg, indeterminate) {
+    var bar = $("#bar"); bar.classList.toggle("indeterminate", !!indeterminate);
+    bar.firstElementChild.style.width = Math.round((frac || 0) * 100) + "%";
+    if (msg) $("#prog-msg").textContent = msg;
+  }
+  var timer = null;
+  function startTimer() { state.t0 = Date.now(); clearInterval(timer); timer = setInterval(function () { $("#prog-time").textContent = fmtTime((Date.now() - state.t0) / 1000); }, 500); }
+
+  $("#run").addEventListener("click", function () {
+    if (!state.file || !state.api) return;
+    hideError(); $("#progress").hidden = false; setStage("envio"); setProgress(0, "Enviando o arquivo…"); startTimer();
+    var fd = new FormData();
+    fd.append("file", state.file, state.file.name);
+    fd.append("n_animals", state.nAnimals); fd.append("species", state.species);
+    fd.append("pix_per_cm", $("#ppc").value); fd.append("max_seconds", $("#maxs").value);
+    fd.append("thermal_to_gray", $("#gray").checked); fd.append("conf", $("#conf").value);
+    fd.append("render", $("#render").checked); fd.append("immobile_cm_s", $("#immob").value); fd.append("contact_cm", $("#contact").value);
+    var xhr = new XMLHttpRequest();
+    state.polling = xhr; updateRunButton();
+    xhr.open("POST", state.api + "/api/analyze");
+    xhr.upload.onprogress = function (e) { if (e.lengthComputable) setProgress(e.loaded / e.total * 0.05, "Enviando… " + Math.round(e.loaded / e.total * 100) + "%"); };
+    xhr.onerror = function () { state.polling = null; updateRunButton(); clearInterval(timer); showError("Falha de conexão ao enviar. Verifique se a API está ligada."); };
+    xhr.onload = function () {
+      var data = {}; try { data = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status >= 300) { state.polling = null; updateRunButton(); clearInterval(timer); $("#progress").hidden = true; showError(data.detail || ("Erro " + xhr.status)); return; }
+      track(data.id);
+    };
+    xhr.send(fd);
+  });
+
+  function track(id) {
+    state.job = id; history.replaceState(null, "", "#analise=" + id);
+    state.polling = true; updateRunButton(); $("#progress").hidden = false;
+    if (!state.t0 || !timer) startTimer();
+    var fails = 0;
+    (function poll() {
+      fetchT(state.api + "/api/jobs/" + id, {}, 8000).then(function (r) {
+        if (r.status === 404) throw new Error("404");
+        return r.json();
+      }).then(function (j) {
+        fails = 0;
+        if (j.status === "queued") { setStage("envio"); setProgress(0.05, "Na fila: posição " + (j.queue_position || 1), true); }
+        else if (j.status === "running") { setStage(j.stage); setProgress(j.progress, capitalize(j.stage) + (j.message ? " · " + j.message : "")); }
+        if (j.status === "done") { setStage("concluído"); setProgress(1, "Concluído em " + fmtTime(j.elapsed_s)); finish(); $("#prog-time").textContent = fmtTime(j.elapsed_s); showResult(j.result, state.api, false, j.filename); return; }
+        if (j.status === "error") { finish(); showError("A análise falhou: " + (j.message || "erro desconhecido")); return; }
+        setTimeout(poll, 1000);
+      }).catch(function (e) {
+        if (String(e.message) === "404") { finish(); $("#progress").hidden = true; showError("Essa análise não existe mais na API (expirou ou a API foi limpa)."); history.replaceState(null, "", location.pathname); return; }
+        if (++fails > 20) { finish(); showError("Perdi a conexão com a API durante a análise."); return; }
+        setTimeout(poll, 2000);
+      });
+    })();
+  }
+  function finish() { state.polling = null; clearInterval(timer); timer = null; updateRunButton(); }
+  function capitalize(s) { s = s || ""; return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ---------------- exemplo ---------------- */
+  function loadExample(e) {
+    if (e) e.preventDefault();
+    fetch("exemplo/resultado.json").then(function (r) { return r.json(); }).then(function (res) { showResult(res, "exemplo/", true, res.filename); })
+      .catch(function () { showError("Não foi possível carregar o exemplo."); });
+  }
+  $("#example").addEventListener("click", loadExample);
+  $("#example2").addEventListener("click", loadExample);
+  $("#new").addEventListener("click", function () { $("#results").hidden = true; history.replaceState(null, "", location.pathname); $("#progress").hidden = true; window.scrollTo({ top: $(".work").offsetTop - 80, behavior: "smooth" }); });
+  $("#print").addEventListener("click", function () { window.print(); });
+
+  /* ---------------- resultado ---------------- */
+  function fileUrl(res, key) {
+    var f = res.files && res.files[key]; if (!f) return null;
+    if (/^https?:/.test(f)) return f;
+    return state.base.indexOf("exemplo/") === 0 ? state.base + f : state.base + f;
+  }
+
+  function showResult(res, base, example, filename) {
+    state.result = res; state.base = example ? base : base.replace(/\/$/, ""); state.example = example;
+    actColorCache = {};
+    $("#results").hidden = false; $("#res-example").hidden = !example;
+    var w = $("#res-warn"); w.hidden = !res.warning; w.textContent = res.warning || "";
+    $("#res-title").textContent = filename || (res.kind === "image" ? "Imagem analisada" : "Vídeo analisado");
+    var b = [];
+    if (res.kind === "video") {
+      var v = res.video || {};
+      b.push('<span class="badge">Vídeo</span>', '<span class="badge">' + fmtTime(v.duration_s) + "</span>", '<span class="badge">' + nf(v.fps, 0) + " fps</span>", '<span class="badge">' + v.width + "×" + v.height + "</span>");
+      b.push('<span class="badge ' + (v.pix_per_cm_estimated ? "amber" : "green") + '">' + nf(v.pix_per_cm, 1) + " px/cm" + (v.pix_per_cm_estimated ? " · estimada" : " · informada") + "</span>");
+    } else {
+      var im = res.image || {};
+      b.push('<span class="badge">Imagem</span>', '<span class="badge">' + im.width + "×" + im.height + "</span>");
+      if (im.pix_per_cm) b.push('<span class="badge ' + (im.pix_per_cm_estimated ? "amber" : "green") + '">' + nf(im.pix_per_cm, 1) + " px/cm" + (im.pix_per_cm_estimated ? " · estimada" : " · informada") + "</span>");
+    }
+    var sp = res.params && res.params.species; if (sp) b.push('<span class="badge">' + (sp === "rat" ? "Rato" : "Camundongo") + "</span>");
+    $("#res-badges").innerHTML = b.join("");
+    if (res.kind === "image") renderImage(res); else renderVideo(res);
+    setTimeout(function () { $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
+
+  function kpi(k, v, unit, sub) { return '<div class="kpi"><div class="k">' + k + '</div><div class="v">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</div>" + (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>"; }
+
+  function downloadsHtml(res, list) {
+    var out = [];
+    list.forEach(function (it) { var u = fileUrl(res, it[0]); if (u) out.push('<a class="btn small" href="' + u + (state.example ? "" : "?download=true") + '" download><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>' + it[1] + "</a>"); });
+    if (state.example) out.push('<a class="btn small" href="exemplo/resultado.json" download="exemplo_resultado.json"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>JSON do exemplo</a>');
+    return out.join("");
+  }
+
+  /* ---- vídeo ---- */
+  function renderVideo(res) {
+    var t = res.totals || {}, v = res.video || {}, A = res.animals || [], P = res.pairs || [], B = (res.behaviors || {});
+    var dist = t.distance_cm >= 100 ? [nf(t.distance_cm / 100, 2), "m"] : [nf(t.distance_cm, 0), "cm"];
+    var cover = A.length ? A.reduce(function (s, a) { return s + (a.coverage_pct || 0); }, 0) / A.length : 0;
+    $("#kpis").innerHTML = [
+      kpi("Animais", nf(t.animals || A.length), "", "detecção média " + nf(cover, 0) + "% do tempo"),
+      kpi("Duração", fmtTime(v.duration_s).replace(" s", "<small>s</small>").replace(" min", "<small>min</small>"), "", nf(v.frames) + " quadros"),
+      kpi("Distância total", dist[0], dist[1], "soma de todos os animais"),
+      kpi("Velocidade média", nf(t.speed_mean_cm_s, 1), "cm/s", "média entre animais"),
+      kpi("Contato", nf(t.contact_s, 1), "s", P.length ? nf(P.reduce(function (s, p) { return s + p.contact_episodes; }, 0)) + " episódios" : "precisa de 2+ animais"),
+      kpi("Comportamentos", nf(t.behavior_episodes || 0), "ep.", fmtTime(t.behavior_s || 0) + " no total")
+    ].join("");
+
+    var player = $("#player"), vurl = fileUrl(res, "video"), snap = fileUrl(res, "snapshot");
+    $("#side-label").textContent = "Agora no vídeo"; $("#side-title").textContent = "Comportamentos no instante atual";
+    if (vurl) {
+      player.innerHTML = '<video id="vid" controls playsinline preload="metadata"' + (snap ? ' poster="' + snap + '"' : "") + ' src="' + vurl + '"></video>';
+      var vid = $("#vid"); vid.addEventListener("timeupdate", function () { updateNow(vid.currentTime); }); updateNow(0);
+    } else {
+      player.innerHTML = '<div class="ph">' + (snap ? '<img src="' + snap + '" alt="Quadro do vídeo">' : "") + "</div>";
+      if (state.example) player.innerHTML = '<img src="' + snap + '" alt="Quadro ilustrativo de vídeo térmico">';
+      $("#side-label").textContent = "Linha do tempo"; $("#side-title").textContent = "Comportamentos mais frequentes";
+      var top = (B.summary || []).slice(0, 5);
+      $("#now-list").innerHTML = top.length ? top.map(function (r) { return '<div class="now-item"><span class="sw" style="background:' + actColor(r.action) + '"></span>' + esc(actName(r.action)) + ' <span class="hint" style="margin-left:auto">' + (r.target ? "#" + r.agent + " → #" + r.target : "#" + r.agent) + " · " + fmtTime(r.total_s) + "</span></div>"; }).join("") : '<span class="now-empty">Nenhum comportamento detectado.</span>';
+    }
+    $("#downloads").innerHTML = downloadsHtml(res, [["zip", "Pacote completo"], ["video", "Vídeo anotado"], ["animals", "Métricas por animal"], ["behaviors", "Comportamentos"], ["behavior_summary", "Resumo de ações"], ["pairs", "Pares"], ["series", "Série temporal"], ["tracking", "Pontos do corpo (MABe)"], ["json", "JSON"]].concat(Object.keys(res.files || {}).filter(function (k) { return /^disp_\d+$/.test(k); }).map(function (k) { return [k, "Mapa de deslocamento #" + k.split("_")[1]]; })));
+
+    buildTabs([
+      ["deslocamento", "Deslocamento", panelDisplacement], ["animais", "Animais", panelAnimals], ["comportamentos", "Comportamentos", panelBehaviors],
+      ["interacao", "Interação", panelPairs], ["termico", "Térmico", panelThermal], ["ocupacao", "Ocupação", panelHeat]
+    ], res);
+  }
+
+  function updateNow(t) {
+    var I = ((state.result || {}).behaviors || {}).intervals || [];
+    var on = I.filter(function (r) { return r.start_s <= t && t < r.stop_s; });
+    $("#now-list").innerHTML = on.length ? on.map(function (r) {
+      return '<div class="now-item"><span class="sw" style="background:' + actColor(r.action) + '"></span>' + esc(actName(r.action)) + ' <span class="hint" style="margin-left:auto">' + (r.target ? "#" + r.agent + " → #" + r.target : "#" + r.agent) + "</span></div>";
+    }).join("") : '<span class="now-empty">' + fmtClock(t) + " · nenhuma ação detectada neste instante.</span>";
+  }
+
+  /* ---- abas ---- */
+  function buildTabs(defs, res) {
+    var tabs = $("#tabs"), panels = $("#panels"); tabs.innerHTML = ""; panels.innerHTML = ""; state.charts = [];
+    defs.forEach(function (d, i) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = d[1]; b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      var p = document.createElement("div"); p.className = "panel" + (i === 0 ? " active" : ""); p.id = "panel-" + d[0]; p.setAttribute("role", "tabpanel");
+      tabs.appendChild(b); panels.appendChild(p);
+      d[2](p, res);
+      b.addEventListener("click", function () { $$("#tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); }); $$("#panels .panel").forEach(function (x) { x.classList.toggle("active", x === p); }); rerenderCharts(); });
+    });
+    var want = (location.hash.match(/aba=([a-z]+)/) || [])[1], idx = defs.map(function (d) { return d[0]; }).indexOf(want);
+    if (idx > 0) $$("#tabs button")[idx].click(); else rerenderCharts();
+  }
+  function addChart(fn) { state.charts.push(fn); return fn; }
+  function rerenderCharts() { state.charts.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } }); }
+  var rT; window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(rerenderCharts, 150); });
+
+  /* ---- painéis ---- */
+  function panelAnimals(p, res) {
+    var A = res.animals || [];
+    var rows = A.map(function (a) {
+      return "<tr><td>" + animalTag(a.id) + "</td><td>" + nf(a.distance_cm, 0) + '<span class="unit">cm</span></td><td>' + nf(a.speed_mean_cm_s, 1) + '<span class="unit">cm/s</span></td><td>' + nf(a.speed_p95_cm_s, 1) + '<span class="unit">cm/s</span></td><td>' + nf(a.moving_pct, 0) + '<span class="unit">%</span></td><td>' + nf(a.immobile_pct, 0) + '<span class="unit">%</span></td><td>' + nf(a.immobile_bouts) + "</td><td>" + nf(a.center_pct, 0) + '<span class="unit">%</span></td><td>' + nf(a.center_entries) + "</td><td>" + nf(a.body_length_cm, 1) + '<span class="unit">cm</span></td><td>' + nf(a.coverage_pct, 0) + '<span class="unit">%</span></td></tr>';
+    }).join("");
+    p.innerHTML = '<div class="card"><h3 style="margin:.2rem 0 1rem">Métricas por animal</h3><div class="table-wrap"><table><thead><tr><th>Animal</th><th>Distância</th><th>Vel. média</th><th>Vel. p95</th><th>Em movimento</th><th>Imóvel</th><th>Imobilidade ≥1 s</th><th>Zona central</th><th>Entradas no centro</th><th>Comprimento</th><th>Detectado</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="note">Imóvel = velocidade abaixo de ' + nf((res.thresholds || {}).immobile_cm_s, 1) + " cm/s. Zona central = 50% centrais da área ocupada. Velocidade p95 = 95% do tempo abaixo deste valor.</p></div>" +
+      '<div class="grid2" style="margin-top:1.2rem"><div class="card chart-card"><h3>Velocidade ao longo do tempo</h3><p class="sub">Média móvel de 0,5 s, em cm/s.</p><div class="chart" id="ch-speed"></div></div>' +
+      '<div class="card chart-card"><h3>Distância percorrida</h3><p class="sub">Total por animal.</p><div id="ch-dist"></div><h3 style="margin-top:1.4rem">Tempo em movimento × imóvel</h3><div id="ch-move"></div></div></div>';
+    var s = res.series || {};
+    addChart(function () { lineChart($("#ch-speed"), s.t, Object.keys(s.speed || {}).map(function (k) { return { name: "#" + k, color: animalColor(+k), values: s.speed[k] }; }), "cm/s"); });
+    var maxD = Math.max.apply(null, A.map(function (a) { return a.distance_cm || 0; }).concat([1]));
+    $("#ch-dist").innerHTML = A.map(function (a) { return hbar(animalTag(a.id), a.distance_cm / maxD, animalColor(a.id), nf(a.distance_cm, 0) + " cm"); }).join("");
+    $("#ch-move").innerHTML = A.map(function (a) {
+      return '<div class="hbar"><div class="lab">' + animalTag(a.id) + '</div><div class="track" style="display:flex"><div class="fill" style="width:' + (a.moving_pct || 0) + "%;background:" + animalColor(a.id) + ';border-radius:7px 0 0 7px"></div><div class="fill" style="flex:1;background:var(--line);border-radius:0 7px 7px 0"></div></div><div class="val">' + nf(a.moving_pct, 0) + "% / " + nf(a.immobile_pct, 0) + "%</div></div>";
+    }).join("") + '<div class="legend"><span><span class="sw" style="background:var(--c1)"></span>Em movimento</span><span><span class="sw" style="background:var(--line)"></span>Imóvel</span></div>';
+  }
+
+  function hbar(label, frac, col, val, sub) { return '<div class="hbar"><div class="lab">' + label + (sub ? "<small>" + sub + "</small>" : "") + '</div><div class="track"><div class="fill" style="width:' + Math.max(0.5, Math.min(100, frac * 100)) + "%;background:" + col + '"></div></div><div class="val">' + val + "</div></div>"; }
+
+  function panelBehaviors(p, res) {
+    var B = res.behaviors || {}, S = B.summary || [], I = B.intervals || [], dur = (res.video || {}).duration_s || 1;
+    if (!S.length) { p.innerHTML = '<div class="empty">Nenhum comportamento detectado' + (state.health && !state.health.model.behavior ? " (a API está sem o modelo de comportamento)" : "") + ".</div>"; return; }
+    var maxT = Math.max.apply(null, (B.by_action || []).map(function (r) { return r.total_s; }).concat([0.001]));
+    var rows = S.map(function (r) {
+      return '<tr><td><span class="aid"><span class="sw" style="background:' + actColor(r.action) + '"></span>' + esc(actName(r.action)) + '</span> <span class="unit">' + esc(r.action) + "</span></td><td>" + (r.target ? animalTag(r.agent) + " → " + animalTag(r.target) : animalTag(r.agent)) + "</td><td>" + nf(r.episodes) + "</td><td>" + nf(r.total_s, 1) + '<span class="unit">s</span></td><td>' + nf(r.pct_time, 1) + '<span class="unit">%</span></td><td>' + nf(r.mean_episode_s, 1) + '<span class="unit">s</span></td><td>' + nf(r.latency_s, 1) + '<span class="unit">s</span></td></tr>';
+    }).join("");
+    p.innerHTML = '<div class="card chart-card"><h3>Linha do tempo</h3><p class="sub">Cada barra é um episódio. Passe o mouse para ver detalhes.</p><div class="chart" id="ch-tl"></div></div>' +
+      '<div class="grid2" style="margin-top:1.2rem"><div class="card chart-card"><h3>Tempo total por ação</h3><p class="sub">Somando todos os animais.</p><div id="ch-act"></div></div>' +
+      '<div class="card"><h3 style="margin:.2rem 0 1rem">Detalhe por animal</h3><div class="table-wrap"><table><thead><tr><th>Ação</th><th>Quem</th><th>Episódios</th><th>Tempo</th><th>% do vídeo</th><th>Duração média</th><th>Latência</th></tr></thead><tbody>' + rows + "</tbody></table></div><p class=\"note\">Latência = tempo até o primeiro episódio.</p></div></div>";
+    $("#ch-act").innerHTML = (B.by_action || []).map(function (r) { return hbar(esc(actName(r.action)), r.total_s / maxT, actColor(r.action), fmtTime(r.total_s), r.episodes + " episódios"); }).join("");
+    addChart(function () { timeline($("#ch-tl"), I, dur); });
+  }
+
+  function panelPairs(p, res) {
+    var P = res.pairs || [], s = res.series || {}, th = res.thresholds || {};
+    if (!P.length) { p.innerHTML = '<div class="empty">Interação precisa de pelo menos 2 animais detectados.</div>'; return; }
+    var rows = P.map(function (r) {
+      return "<tr><td>" + animalTag(r.a) + " ↔ " + animalTag(r.b) + "</td><td>" + nf(r.mean_distance_cm, 1) + '<span class="unit">cm</span></td><td>' + nf(r.min_distance_cm, 1) + '<span class="unit">cm</span></td><td>' + nf(r.contact_s, 1) + '<span class="unit">s</span></td><td>' + nf(r.contact_pct, 1) + '<span class="unit">%</span></td><td>' + nf(r.contact_episodes) + "</td><td>" + nf(r.nose_nose_s, 1) + '<span class="unit">s</span></td><td>' + (r.first_contact_s == null ? "—" : nf(r.first_contact_s, 1) + '<span class="unit">s</span>') + "</td></tr>";
+    }).join("");
+    p.innerHTML = '<div class="card"><h3 style="margin:.2rem 0 1rem">Métricas por par</h3><div class="table-wrap"><table><thead><tr><th>Par</th><th>Distância média</th><th>Distância mínima</th><th>Tempo em contato</th><th>% juntos</th><th>Episódios</th><th>Nariz-nariz</th><th>1º contato</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="note">Contato = algum ponto (nariz, centro ou base da cauda) a menos de ' + nf(th.contact_cm, 1) + " cm de um ponto do outro animal, por pelo menos 0,2 s.</p></div>" +
+      '<div class="card chart-card" style="margin-top:1.2rem"><h3>Distância entre os animais</h3><p class="sub">Centro a centro, média móvel de 0,5 s. A linha tracejada marca a distância de contato.</p><div class="chart" id="ch-pair"></div></div>';
+    var keys = Object.keys(s.pair_distance || {});
+    addChart(function () { lineChart($("#ch-pair"), s.t, keys.map(function (k, i) { return { name: "#" + k.replace("-", " ↔ #"), color: cssVar("--c" + ((i + 2) % 6 + 1)), values: s.pair_distance[k] }; }), "cm", { y: th.contact_cm, label: "contato" }); });
+  }
+
+  function panelThermal(p, res) {
+    var A = res.animals || [], s = res.series || {};
+    var has = A.some(function (a) { return a.thermal_mean != null; });
+    if (!has) { p.innerHTML = '<div class="empty">Sem dados de intensidade.</div>'; return; }
+    var rows = A.map(function (a) { return "<tr><td>" + animalTag(a.id) + "</td><td>" + nf(a.thermal_mean, 1) + "</td><td>" + nf(a.thermal_std, 2) + "</td><td>" + nf(a.thermal_max, 0) + "</td></tr>"; }).join("");
+    p.innerHTML = '<div class="grid2"><div class="card chart-card"><h3>Intensidade térmica ao longo do tempo</h3><p class="sub">Média dos pixels dentro da máscara de cada animal (0–255).</p><div class="chart" id="ch-th"></div></div>' +
+      '<div class="card"><h3 style="margin:.2rem 0 1rem">Resumo térmico</h3><div class="table-wrap"><table><thead><tr><th>Animal</th><th>Média</th><th>Desvio</th><th>Máximo</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="note">Intensidade relativa, não temperatura calibrada. Para comparar entre vídeos, use a mesma câmera, paleta e faixa de temperatura. Com a paleta colorida, desligue a conversão para cinza só se o modelo detectar melhor assim; a medida de intensidade usa sempre o brilho da imagem original.</p></div></div>';
+    addChart(function () { lineChart($("#ch-th"), s.t, Object.keys(s.thermal || {}).map(function (k) { return { name: "#" + k, color: animalColor(+k), values: s.thermal[k] }; }), "", null, true); });
+  }
+
+  function panelHeat(p, res) {
+    var H = res.heatmaps || {}, ids = Object.keys(H.animals || {});
+    if (!ids.length) { p.innerHTML = '<div class="empty">Sem dados de posição.</div>'; return; }
+    p.innerHTML = '<div class="heat-wrap"><div class="card"><canvas class="heat" id="heat"></canvas></div><div class="card"><h3 style="margin:.2rem 0 .8rem">Mapa de ocupação</h3><p class="note" style="margin-top:0">Onde cada animal passou mais tempo (posição do centro do corpo). Cores quentes = mais tempo.</p><div class="seg" id="heat-sel" style="margin:.6rem 0 1rem;flex-wrap:wrap"></div><div class="table-wrap"><table><thead><tr><th>Animal</th><th>Zona central</th><th>Entradas</th></tr></thead><tbody>' +
+      (res.animals || []).map(function (a) { return "<tr><td>" + animalTag(a.id) + "</td><td>" + nf(a.center_pct, 0) + '<span class="unit">%</span></td><td>' + nf(a.center_entries) + "</td></tr>"; }).join("") + "</tbody></table></div></div></div>";
+    var sel = $("#heat-sel"), cur = "all";
+    var opts = [["all", "Todos"]].concat(ids.map(function (i) { return [i, "#" + i]; }));
+    sel.innerHTML = opts.map(function (o) { return '<button type="button" data-h="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("");
+    $$("button", sel).forEach(function (b) { b.addEventListener("click", function () { cur = b.getAttribute("data-h"); $$("button", sel).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); draw(); }); });
+    var bg = new Image(), snap = fileUrl(res, "snapshot"), bgOk = false;
+    if (snap) { bg.crossOrigin = "anonymous"; bg.onload = function () { bgOk = true; draw(); }; bg.src = snap; }
+    function draw() {
+      var cv = $("#heat"); if (!cv) return;
+      var vw = (res.video || {}).width || 640, vh = (res.video || {}).height || 480;
+      cv.width = vw; cv.height = vh; var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#06101c"; ctx.fillRect(0, 0, vw, vh);
+      if (bgOk) { ctx.globalAlpha = .55; ctx.drawImage(bg, 0, 0, vw, vh); ctx.globalAlpha = 1; }
+      var g = H.grid, gx = g[0], gy = g[1], cw = vw / gx, ch = vh / gy;
+      var acc = []; for (var y = 0; y < gy; y++) { acc.push(new Array(gx).fill(0)); }
+      ids.forEach(function (i) { if (cur !== "all" && cur !== i) return; var m = H.animals[i]; for (var y = 0; y < gy; y++) for (var x = 0; x < gx; x++) acc[y][x] += (m[y] && m[y][x]) || 0; });
+      var mx = 0; acc.forEach(function (r) { r.forEach(function (v) { if (v > mx) mx = v; }); });
+      var off = document.createElement("canvas"); off.width = gx; off.height = gy; var oc = off.getContext("2d"), id = oc.createImageData(gx, gy);
+      for (var yy = 0; yy < gy; yy++) for (var xx = 0; xx < gx; xx++) { var v = mx ? Math.sqrt(acc[yy][xx] / mx) : 0, c = turbo(v), k = (yy * gx + xx) * 4; id.data[k] = c[0]; id.data[k + 1] = c[1]; id.data[k + 2] = c[2]; id.data[k + 3] = v < 0.03 ? 0 : Math.round(60 + 170 * v); }
+      oc.putImageData(id, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(off, 0, 0, vw, vh);
+      var z = (res.zones || {}).center_cm, ppc = (res.video || {}).pix_per_cm;
+      if (z && ppc) { ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.strokeRect(z[0][0] * ppc, z[0][1] * ppc, (z[1][0] - z[0][0]) * ppc, (z[1][1] - z[0][1]) * ppc); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "600 " + Math.round(vw / 45) + "px Inter,sans-serif"; ctx.fillText("zona central", z[0][0] * ppc + 8, z[0][1] * ppc + Math.round(vw / 40)); }
+    }
+    addChart(draw);
+  }
+
+  /* ---- mapa de deslocamento (cabeça, corpo, cauda) ---- */
+  var PARTS = [["nose", "Cabeça", "#e11d1d"], ["center", "Corpo", "#16a34a"], ["tail", "Cauda", "#2563eb"]];
+  function panelDisplacement(p, res) {
+    var T = res.trajectories || {}, t = T.t || [], TA = T.animals || {}, ids = Object.keys(TA).sort(function (a, b) { return a - b; });
+    if (!ids.length || !t.length) { p.innerHTML = '<div class="empty">Sem trajetórias para desenhar.</div>'; return; }
+    var ppc = (res.video || {}).pix_per_cm || 1, fr = T.frame || [(res.video || {}).width || 640, (res.video || {}).height || 480];
+    var st = { animal: ids[0], parts: { nose: true, center: true, tail: true }, bg: fileUrl(res, "snapshot") ? "frame" : "white", i0: 0, i1: t.length - 1, playing: false };
+    var animalsById = {}; (res.animals || []).forEach(function (a) { animalsById[a.id] = a; });
+    p.innerHTML = '<div class="disp-wrap"><div class="card"><canvas class="disp" id="disp-cv" aria-label="Mapa de deslocamento"></canvas>' +
+      '<div class="scrub"><button class="play" id="disp-play" type="button" aria-label="Animar percurso"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>' +
+      '<div class="ranges"><label>Início<input type="range" id="disp-a" min="0" max="' + (t.length - 1) + '" value="0"><output id="disp-ao">0:00</output></label>' +
+      '<label>Fim<input type="range" id="disp-b" min="0" max="' + (t.length - 1) + '" value="' + (t.length - 1) + '"><output id="disp-bo">' + fmtClock(t[t.length - 1]) + '</output></label></div>' +
+      '<button class="btn small" id="disp-png" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>PNG</button></div>' +
+      '<p class="note">Ponto cheio = início do trecho, anel = fim. Durante a animação, a linha branca liga cabeça, corpo e cauda na posição atual. Saltos fisicamente impossíveis (troca de identidade ou erro de rastreamento) não são ligados nem somados.</p></div>' +
+      '<div class="card"><div class="ctl"><span class="lbl">Animal</span><div class="seg" id="disp-an" style="flex-wrap:wrap"></div></div>' +
+      '<div class="ctl"><span class="lbl">Partes do corpo</span><div class="parts" id="disp-parts"></div></div>' +
+      '<div class="ctl"><span class="lbl">Fundo</span><div class="seg" id="disp-bg"><button type="button" data-bg="frame">Quadro do vídeo</button><button type="button" data-bg="white">Branco</button></div></div>' +
+      '<div class="ctl"><span class="lbl" id="disp-tl">Deslocamento no trecho</span><div class="table-wrap"><table><thead><tr><th>Parte</th><th>Distância</th><th>Pixels</th><th>Vel. média</th></tr></thead><tbody id="disp-tb"></tbody></table></div></div>' +
+      '<p class="note" style="margin-top:.4rem">Valores do vídeo inteiro (exatos) estão na tabela abaixo; os do trecho são calculados a partir da trajetória amostrada.</p></div></div>' +
+      '<div class="card" style="margin-top:1.2rem"><h3 style="margin:.2rem 0 1rem">Deslocamento total por animal e parte do corpo</h3><div class="table-wrap"><table><thead><tr><th>Animal</th><th>Cabeça</th><th>Corpo</th><th>Cauda</th><th>Cabeça ÷ corpo</th><th>Vel. média cabeça</th><th>Vel. média cauda</th></tr></thead><tbody>' +
+      (res.animals || []).map(function (a) { return "<tr><td>" + animalTag(a.id) + "</td><td>" + nf(a.disp_head_cm, 1) + '<span class="unit">cm</span> <span class="unit">(' + nf(a.disp_head_px, 0) + " px)</span></td><td>" + nf(a.disp_body_cm, 1) + '<span class="unit">cm</span> <span class="unit">(' + nf(a.disp_body_px, 0) + " px)</span></td><td>" + nf(a.disp_tail_cm, 1) + '<span class="unit">cm</span> <span class="unit">(' + nf(a.disp_tail_px, 0) + " px)</span></td><td>" + (a.disp_body_cm ? nf(a.disp_head_cm / a.disp_body_cm, 2) : "—") + "</td><td>" + nf(a.head_speed_mean_cm_s, 1) + '<span class="unit">cm/s</span></td><td>' + nf(a.tail_speed_mean_cm_s, 1) + '<span class="unit">cm/s</span></td></tr>'; }).join("") +
+      '</tbody></table></div><p class="note">Cabeça ÷ corpo acima de 1 indica que a cabeça se moveu mais que o corpo: o animal explorou o ambiente (cheirar, virar a cabeça, empinar) além de se deslocar.</p></div>';
+
+    var an = $("#disp-an", p);
+    an.innerHTML = ids.map(function (i) { return '<button type="button" data-a="' + i + '">#' + i + "</button>"; }).join("") + (ids.length > 1 ? '<button type="button" data-a="all">Todos</button>' : "");
+    function syncButtons() {
+      $$("button", an).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-a") === st.animal ? "true" : "false"); });
+      $$("#disp-bg button", p).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-bg") === st.bg ? "true" : "false"); });
+      $$("#disp-parts .part", p).forEach(function (b) { b.setAttribute("aria-pressed", st.parts[b.getAttribute("data-p")] ? "true" : "false"); });
+    }
+    $("#disp-parts", p).innerHTML = PARTS.map(function (q) { return '<button type="button" class="part" data-p="' + q[0] + '"><span class="sw" style="background:' + q[2] + '"></span>' + q[1] + "</button>"; }).join("");
+    $$("button", an).forEach(function (b) { b.addEventListener("click", function () { st.animal = b.getAttribute("data-a"); syncButtons(); draw(); }); });
+    $$("#disp-bg button", p).forEach(function (b) { b.addEventListener("click", function () { st.bg = b.getAttribute("data-bg"); syncButtons(); draw(); }); });
+    $$("#disp-parts .part", p).forEach(function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-p"); st.parts[k] = !st.parts[k]; syncButtons(); draw(); }); });
+    var ra = $("#disp-a", p), rb = $("#disp-b", p);
+    ra.addEventListener("input", function () { st.i0 = Math.min(+ra.value, st.i1 - 1); ra.value = st.i0; draw(); });
+    rb.addEventListener("input", function () { st.i1 = Math.max(+rb.value, st.i0 + 1); rb.value = st.i1; draw(); });
+    var raf = null, playBtn = $("#disp-play", p);
+    function setPlayIcon() { playBtn.innerHTML = st.playing ? '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'; }
+    playBtn.addEventListener("click", function () {
+      if (st.playing) { st.playing = false; cancelAnimationFrame(raf); setPlayIcon(); return; }
+      if (st.i1 >= t.length - 1) { st.i1 = st.i0 + 1; }
+      st.playing = true; setPlayIcon();
+      var last = performance.now(), perSec = Math.max(1, (t.length - st.i0) / 12);   // percurso inteiro em ~12 s
+      (function step(now) {
+        if (!st.playing || !document.body.contains(playBtn)) return;
+        st.i1 = Math.min(t.length - 1, st.i1 + Math.max(1, Math.round((now - last) / 1000 * perSec))); last = now;
+        rb.value = st.i1; draw(true);
+        if (st.i1 >= t.length - 1) { st.playing = false; setPlayIcon(); draw(); return; }
+        raf = requestAnimationFrame(step);
+      })(last);
+    });
+
+    var bg = new Image(), bgOk = false, snap = fileUrl(res, "snapshot");
+    if (snap) { bg.crossOrigin = "anonymous"; bg.onload = function () { bgOk = true; draw(); }; bg.onerror = function () { bgOk = false; }; bg.src = snap; }
+    else $('#disp-bg [data-bg="frame"]', p).disabled = true;
+
+    var maxJump = T.max_jump_px || Infinity;
+    function segLen(arr, i0, i1) { var d = 0; for (var i = i0 + 1; i <= i1; i++) { var a = arr[i - 1], b = arr[i]; if (a && b && a[0] != null && b[0] != null) { var h = Math.hypot(b[0] - a[0], b[1] - a[1]); if (h <= maxJump) d += h; } } return d; }
+
+    function draw(animating) {
+      var cv = $("#disp-cv", p); if (!cv) return;
+      var W = fr[0], H = fr[1], k = Math.min(2, Math.max(1, 1300 / W));
+      cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+      var c = cv.getContext("2d"); c.setTransform(k, 0, 0, k, 0, 0);
+      c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+      if (st.bg === "frame" && bgOk) { c.drawImage(bg, 0, 0, W, H); c.fillStyle = "rgba(255,255,255,.42)"; c.fillRect(0, 0, W, H); }
+      var show = st.animal === "all" ? ids : [st.animal], lw = Math.max(1.4, W / 520);
+      c.lineJoin = "round"; c.lineCap = "round";
+      show.forEach(function (id) {
+        ["tail", "center", "nose"].forEach(function (part) {
+          if (!st.parts[part]) return;
+          var arr = TA[id][part], col = PARTS.filter(function (q) { return q[0] === part; })[0][2];
+          c.strokeStyle = col; c.lineWidth = lw; c.globalAlpha = show.length > 1 ? .75 : .95; c.beginPath();
+          var pen = false;
+          for (var i = st.i0; i <= st.i1; i++) { var q = arr[i]; if (!q || q[0] == null) { pen = false; continue; } var pq = arr[i - 1]; if (pen && pq && pq[0] != null && Math.hypot(q[0] - pq[0], q[1] - pq[1]) > maxJump) pen = false; if (pen) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); pen = true; }
+          c.stroke(); c.globalAlpha = 1;
+        });
+        var first = null, lastp = null;
+        ["nose", "center", "tail"].forEach(function (part) {
+          if (!st.parts[part]) return;
+          var arr = TA[id][part], a = null, b = null;
+          for (var i = st.i0; i <= st.i1; i++) if (arr[i] && arr[i][0] != null) { a = arr[i]; break; }
+          for (var j = st.i1; j >= st.i0; j--) if (arr[j] && arr[j][0] != null) { b = arr[j]; break; }
+          if (a) { c.fillStyle = "#111"; c.beginPath(); c.arc(a[0], a[1], lw * 2.6, 0, 7); c.fill(); first = first || a; }
+          if (b && !animating) { c.strokeStyle = "#111"; c.lineWidth = lw; c.beginPath(); c.arc(b[0], b[1], lw * 2.8, 0, 7); c.stroke(); lastp = b; }
+        });
+        if (animating) { // esqueleto atual
+          var cur = ["nose", "center", "tail"].map(function (q) { var v = TA[id][q][st.i1]; return v && v[0] != null ? v : null; });
+          if (cur[0] && cur[1] && cur[2]) {
+            c.strokeStyle = "#fff"; c.lineWidth = lw * 2.4; c.beginPath(); c.moveTo(cur[0][0], cur[0][1]); c.lineTo(cur[1][0], cur[1][1]); c.lineTo(cur[2][0], cur[2][1]); c.stroke();
+            cur.forEach(function (v, n) { c.fillStyle = PARTS[n][2]; c.strokeStyle = "#fff"; c.lineWidth = lw; c.beginPath(); c.arc(v[0], v[1], lw * 3.4, 0, 7); c.fill(); c.stroke(); });
+          }
+        }
+        if (show.length > 1 && first) { c.font = "700 " + Math.round(W / 40) + "px Inter,sans-serif"; c.fillStyle = "#111"; c.fillText("#" + id, first[0] + lw * 4, first[1] - lw * 4); }
+      });
+      // legenda (vai junto no PNG)
+      var rows = [], dur = t[st.i1] - t[st.i0];
+      PARTS.forEach(function (q) {
+        if (!st.parts[q[0]]) return;
+        var px = 0; show.forEach(function (id) { px += segLen(TA[id][q[0]], st.i0, st.i1); });
+        rows.push([q, px, px / ppc, dur > 0 ? px / ppc / dur / show.length : null]);
+      });
+      var fs = Math.max(11, Math.round(W / 58)), pad = fs * .8, lh = fs * 1.5, bh = pad * 2 + lh * (rows.length + 1);
+      var title = "Mapa de deslocamento · " + (st.animal === "all" ? "todos os animais" : "animal #" + st.animal) + " · " + fmtClock(t[st.i0]) + "–" + fmtClock(t[st.i1]);
+      var lines = rows.map(function (r) { return r[0][1] + ": deslocamento total = " + nf(r[2], 1) + " cm (" + nf(r[1], 0) + " px)"; });
+      c.font = "700 " + Math.round(fs * 1.1) + "px 'Bricolage Grotesque',Inter,sans-serif"; var bw = c.measureText(title).width;
+      c.font = "500 " + fs + "px Inter,sans-serif"; lines.forEach(function (l) { bw = Math.max(bw, c.measureText(l).width + fs * 1.3); });
+      bw += pad * 2;
+      c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(0, 0, bw, bh);
+      c.fillStyle = "#0e2238"; c.font = "700 " + Math.round(fs * 1.1) + "px 'Bricolage Grotesque',Inter,sans-serif";
+      c.fillText(title, pad, pad + fs);
+      c.font = "500 " + fs + "px Inter,sans-serif";
+      rows.forEach(function (r, n) { var y = pad + lh * (n + 1) + fs; c.fillStyle = r[0][2]; c.fillRect(pad, y - fs * .8, fs * .8, fs * .8); c.fillStyle = "#0e2238"; c.fillText(lines[n], pad + fs * 1.3, y); });
+      $("#disp-ao", p).textContent = fmtClock(t[st.i0]); $("#disp-bo", p).textContent = fmtClock(t[st.i1]);
+      $("#disp-tl", p).textContent = "Deslocamento no trecho " + fmtClock(t[st.i0]) + "–" + fmtClock(t[st.i1]) + (show.length > 1 ? " (soma dos animais)" : "");
+      $("#disp-tb", p).innerHTML = rows.map(function (r) { return '<tr><td><span class="aid"><span class="sw" style="background:' + r[0][2] + '"></span>' + r[0][1] + "</span></td><td>" + nf(r[2], 1) + '<span class="unit">cm</span></td><td>' + nf(r[1], 0) + "</td><td>" + nf(r[3], 1) + '<span class="unit">cm/s</span></td></tr>'; }).join("") || '<tr><td colspan="4">Ligue alguma parte do corpo.</td></tr>';
+    }
+    $("#disp-png", p).addEventListener("click", function () {
+      var cv = $("#disp-cv", p), a = document.createElement("a");
+      try { a.href = cv.toDataURL("image/png"); } catch (e) { st.bg = "white"; syncButtons(); draw(); a.href = cv.toDataURL("image/png"); }
+      a.download = "deslocamento_" + (st.animal === "all" ? "todos" : "animal" + st.animal) + ".png"; document.body.appendChild(a); a.click(); a.remove();
+    });
+    syncButtons();
+    addChart(function () { draw(); });
+  }
+  function turbo(t) { // aproximação da paleta Turbo
+    t = Math.max(0, Math.min(1, t));
+    var r = 34.61 + t * (1172.33 + t * (-10793.56 + t * (33300.12 + t * (-38394.49 + t * 14825.05))));
+    var g = 23.31 + t * (557.33 + t * (1225.33 + t * (-3574.96 + t * (1073.77 + t * 707.56))));
+    var b = 27.2 + t * (3211.1 + t * (-15327.97 + t * (27814 + t * (-22569.18 + t * 6838.66))));
+    return [r, g, b].map(function (x) { return Math.max(0, Math.min(255, Math.round(x))); });
+  }
+
+  /* ---- imagem ---- */
+  function renderImage(res) {
+    var A = res.animals || [], im = res.image || {}, t = res.totals || {};
+    var lens = A.map(function (a) { return a.length_cm; }).filter(function (x) { return x != null; });
+    $("#kpis").innerHTML = [
+      kpi("Animais", nf(A.length), "", "detectados na imagem"),
+      kpi("Área total", nf(t.area_cm2, 1), "cm²", "soma das máscaras"),
+      kpi("Comprimento médio", lens.length ? nf(lens.reduce(function (a, b) { return a + b; }, 0) / lens.length, 1) : "—", "cm", "corpo, sem a cauda"),
+      kpi("Intensidade média", nf(t.thermal_mean, 1), "", "0–255, relativa"),
+      kpi("Confiança média", A.length ? nf(A.reduce(function (s, a) { return s + a.conf; }, 0) / A.length * 100, 0) : "—", "%", "do modelo"),
+      kpi("Resolução", im.width ? nf(im.width) : "—", im.height ? "× " + im.height : "", "pixels")
+    ].join("");
+    var url = fileUrl(res, "image");
+    $("#player").innerHTML = url ? '<img src="' + url + '" alt="Imagem com os animais segmentados">' : '<div class="ph">Sem imagem anotada.</div>';
+    $("#side-label").textContent = "Animais"; $("#side-title").textContent = "Detectados nesta imagem";
+    $("#now-list").innerHTML = A.length ? A.map(function (a) { return '<div class="now-item">' + animalTag(a.id) + ' <span class="hint" style="margin-left:auto">' + (a.area_cm2 != null ? nf(a.area_cm2, 1) + " cm² · " : "") + nf(a.conf * 100, 0) + "%</span></div>"; }).join("") : '<span class="now-empty">Nenhum animal detectado.</span>';
+    $("#downloads").innerHTML = downloadsHtml(res, [["zip", "Pacote completo"], ["image", "Imagem anotada"], ["animals", "Métricas (CSV)"], ["json", "JSON"]]);
+    buildTabs([["medidas", "Medidas", function (p) {
+      var rows = A.map(function (a) { return "<tr><td>" + animalTag(a.id) + "</td><td>" + nf(a.area_cm2, 2) + '<span class="unit">cm²</span></td><td>' + nf(a.length_cm, 2) + '<span class="unit">cm</span></td><td>' + nf(a.width_cm, 2) + '<span class="unit">cm</span></td><td>' + nf(a.elongation, 2) + "</td><td>" + nf(a.thermal_mean, 1) + "</td><td>" + nf(a.thermal_max, 0) + "</td><td>" + nf(a.conf * 100, 0) + '<span class="unit">%</span></td></tr>'; }).join("");
+      var pr = (res.pairs || []).map(function (r) { return "<tr><td>" + animalTag(r.a) + " ↔ " + animalTag(r.b) + "</td><td>" + nf(r.distance_cm, 1) + '<span class="unit">cm</span></td></tr>'; }).join("");
+      p.innerHTML = '<div class="card"><h3 style="margin:.2rem 0 1rem">Medidas por animal</h3><div class="table-wrap"><table><thead><tr><th>Animal</th><th>Área</th><th>Comprimento</th><th>Largura</th><th>Alongamento</th><th>Intensidade média</th><th>Intensidade máx.</th><th>Confiança</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+        (pr ? '<h3 style="margin:1.4rem 0 1rem">Distância entre animais</h3><div class="table-wrap"><table><thead><tr><th>Par</th><th>Centro a centro</th></tr></thead><tbody>' + pr + "</tbody></table></div>" : "") +
+        '<p class="note">Comprimento = do nariz à base da cauda (a cauda fina é excluída). Alongamento = razão entre o eixo maior e o menor da máscara; valores baixos indicam o animal encolhido ou enrolado.</p></div>';
+    }]], res);
+  }
+
+  /* ---------------- gráficos (SVG, sem bibliotecas) ---------------- */
+  function niceTicks(min, max, n) {
+    if (!isFinite(min) || !isFinite(max)) return [0, 1];
+    if (min === max) { max = min + 1; }
+    var step = Math.pow(10, Math.floor(Math.log10((max - min) / n))), err = (max - min) / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    var out = []; for (var v = Math.ceil(min / step) * step; v <= max + step * 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function lineChart(el, t, series, unit, hline, autoMin) {
+    if (!el || !t || !t.length) { if (el) el.innerHTML = '<div class="empty">Sem dados.</div>'; return; }
+    if (!el.offsetParent) return;
+    var W = Math.max(280, el.clientWidth), H = Math.round(Math.min(320, Math.max(220, W * 0.42))), m = { l: 46, r: 14, t: 24, b: 28 };
+    var vals = []; series.forEach(function (s) { s.values.forEach(function (v) { if (v != null && isFinite(v)) vals.push(v); }); });
+    if (hline && hline.y != null) vals.push(hline.y);
+    var lo = autoMin ? Math.min.apply(null, vals) : 0, hi = Math.max.apply(null, vals.concat([0.001]));
+    if (autoMin) { var pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad; } else hi *= 1.08;
+    var yt = niceTicks(lo, hi, 5), xt = niceTicks(0, t[t.length - 1], Math.max(3, Math.floor(W / 110)));
+    lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt[yt.length - 1]);
+    var X = function (v) { return m.l + (v / (t[t.length - 1] || 1)) * (W - m.l - m.r); }, Y = function (v) { return m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b); };
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img">';
+    yt.forEach(function (v) { svg += '<line class="gridl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tick" x="' + (m.l - 8) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + nf(v, Math.abs(v) < 10 && v % 1 ? 1 : 0) + "</text>"; });
+    xt.forEach(function (v) { svg += '<text class="tick" x="' + X(v) + '" y="' + (H - 8) + '" text-anchor="middle">' + fmtClock(v) + "</text>"; });
+    svg += '<line class="axis" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
+    if (unit) svg += '<text class="tick" x="' + (m.l - 8) + '" y="' + (m.t - 12) + '" text-anchor="end">' + unit + "</text>";
+    if (hline && hline.y != null) svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(hline.y) + '" y2="' + Y(hline.y) + '" stroke="' + cssVar("--red") + '" stroke-dasharray="5 5" stroke-width="1.5"/><text class="tick" x="' + (W - m.r) + '" y="' + (Y(hline.y) - 5) + '" text-anchor="end" style="fill:' + cssVar("--red") + '">' + hline.label + "</text>";
+    series.forEach(function (s) {
+      var d = "", pen = false;
+      s.values.forEach(function (v, i) { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(t[i]).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
+      svg += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    svg += '<line id="g" x1="0" x2="0" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="' + cssVar("--muted") + '" stroke-width="1" opacity="0"/><rect x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent" class="hit"/></svg>';
+    el.innerHTML = svg + '<div class="tip" hidden></div><div class="legend">' + series.map(function (s) { return '<span><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + "</span>"; }).join("") + "</div>";
+    var hit = $(".hit", el), tip = $(".tip", el), guide = $("#g", el), sv = $("svg", el);
+    hit.addEventListener("mousemove", function (e) {
+      var r = sv.getBoundingClientRect(), x = (e.clientX - r.left) * (W / r.width);
+      var tv = (x - m.l) / (W - m.l - m.r) * t[t.length - 1], i = 0, best = Infinity;
+      for (var k = 0; k < t.length; k++) { var dd = Math.abs(t[k] - tv); if (dd < best) { best = dd; i = k; } }
+      guide.setAttribute("x1", X(t[i])); guide.setAttribute("x2", X(t[i])); guide.setAttribute("opacity", ".6");
+      tip.hidden = false; tip.style.left = (X(t[i]) / W * r.width) + "px"; tip.style.top = (m.t + 10) + "px";
+      tip.innerHTML = "<b>" + fmtClock(t[i]) + "</b>" + series.map(function (s) { return '<span class="sw" style="background:' + s.color + '"></span> ' + esc(s.name) + ": " + nf(s.values[i], 1) + (unit ? " " + unit : ""); }).join("<br>");
+    });
+    hit.addEventListener("mouseleave", function () { tip.hidden = true; guide.setAttribute("opacity", "0"); });
+  }
+
+  function timeline(el, I, dur) {
+    if (!el || !el.offsetParent) return;
+    var keys = []; I.forEach(function (r) { var k = r.agent + "|" + (r.target || "") + "|" + r.action; if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.sort(function (a, b) { var pa = a.split("|"), pb = b.split("|"); return pa[2] < pb[2] ? -1 : pa[2] > pb[2] ? 1 : a < b ? -1 : 1; });
+    var W = Math.max(320, el.clientWidth), rowH = 26, m = { l: Math.min(230, W * 0.34), r: 12, t: 6, b: 26 }, H = m.t + m.b + keys.length * rowH;
+    var X = function (v) { return m.l + v / dur * (W - m.l - m.r); };
+    var xt = niceTicks(0, dur, Math.max(3, Math.floor(W / 110)));
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '">';
+    xt.forEach(function (v) { svg += '<line class="gridl" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text class="tick" x="' + X(v) + '" y="' + (H - 8) + '" text-anchor="middle">' + fmtClock(v) + "</text>"; });
+    keys.forEach(function (k, i) {
+      var p = k.split("|"), y = m.t + i * rowH, label = actName(p[2]) + " · #" + p[0] + (p[1] ? "→#" + p[1] : "");
+      if (i % 2) svg += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rowH + '" fill="' + cssVar("--soft") + '" opacity=".5"/>';
+      svg += '<text class="tick" x="' + (m.l - 8) + '" y="' + (y + rowH / 2 + 3.5) + '" text-anchor="end" style="font-family:var(--body);font-size:11.5px;fill:' + cssVar("--fg") + '">' + esc(label.length > 34 ? label.slice(0, 33) + "…" : label) + "</text>";
+      I.forEach(function (r, j) { if (r.agent + "|" + (r.target || "") + "|" + r.action !== k) return; var x0 = X(r.start_s), x1 = Math.max(X(r.stop_s), x0 + 2);
+        svg += '<rect class="ep" data-j="' + j + '" x="' + x0.toFixed(1) + '" y="' + (y + 5) + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (rowH - 10) + '" rx="3" fill="' + actColor(r.action) + '"/>'; });
+    });
+    svg += "</svg>";
+    el.innerHTML = svg + '<div class="tip" hidden></div>';
+    var tip = $(".tip", el), sv = $("svg", el);
+    $$(".ep", el).forEach(function (rc) {
+      rc.style.cursor = "pointer";
+      rc.addEventListener("mouseenter", function () { var r = I[+rc.getAttribute("data-j")], b = sv.getBoundingClientRect(), s = W / b.width;
+        tip.hidden = false; tip.style.left = ((+rc.getAttribute("x") + +rc.getAttribute("width") / 2) / s) + "px"; tip.style.top = (+rc.getAttribute("y") / s) + "px";
+        tip.innerHTML = "<b>" + esc(actName(r.action)) + "</b>#" + r.agent + (r.target ? " → #" + r.target : "") + " · " + fmtClock(r.start_s) + "–" + fmtClock(r.stop_s) + " (" + nf(r.stop_s - r.start_s, 1) + " s)"; });
+      rc.addEventListener("mouseleave", function () { tip.hidden = true; });
+      rc.addEventListener("click", function () { var v = $("#vid"); if (v) { v.currentTime = I[+rc.getAttribute("data-j")].start_s; v.play(); $("#player").scrollIntoView({ behavior: "smooth", block: "center" }); } });
+    });
+  }
+
+  /* ---------------- início ---------------- */
+  var p = checkApi(apiInput.value);
+  var m = location.hash.match(/analise=([a-f0-9]+)/);
+  if (m && p) p.then(function () { if (state.api) track(m[1]); });
+  if (/exemplo/.test(location.hash)) loadExample();
+})();
+</script>
+</body>
+</html>

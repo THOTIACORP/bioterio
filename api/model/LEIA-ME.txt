@@ -1,0 +1,8 @@
+Extraia aqui o rodent_behavior_model.zip gerado pelo notebook do Kaggle.
+
+Fica assim:
+  api/model/rodent_behavior_model/seg_model/best.pt
+  api/model/rodent_behavior_model/behavior_model/behavior_config.json
+  api/model/rodent_behavior_model/behavior_model/*.txt
+
+Esta pasta não vai para o GitHub (está no .gitignore).

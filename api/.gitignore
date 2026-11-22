@@ -1,0 +1,7 @@
+# modelo treinado (grande) e análises dos usuários: não vão para o GitHub
+model/*
+!model/LEIA-ME.txt
+jobs/
+.venv/
+__pycache__/
+*.pyc
