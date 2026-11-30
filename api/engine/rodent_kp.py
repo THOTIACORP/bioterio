@@ -99,7 +99,8 @@ def orient_track(kps, max_gap=2, min_elong=1.25, speed_px=1.0):
     ax = nose - tail
     vcos = (vel * ax).sum(1) / (sp * np.linalg.norm(ax, axis=1) + 1e-6)
     vscore = np.where(sp > speed_px, vcos, 0.0)
-    tscore = np.where(tail_side == 0, 0.0, np.where(tail_side == -o, 2.0, -2.0))
+    side_w = np.array([k.get("side_w", 2.0) for _, k in kps])   # 5 quando a cabeça/cauda veio do modelo de partes
+    tscore = np.where(tail_side == 0, 0.0, np.where(tail_side == -o, side_w, -side_w))
     score = vscore + tscore
     for s in np.unique(seg):
         idx = seg == s
@@ -144,3 +145,73 @@ class SlotAssigner:
             if tid in out:
                 self.last[out[tid]] = np.asarray(c)
         return out
+
+
+# ---------- Partes do corpo (modelo com classes cabeça / corpo / cauda) ----------
+PART_ALIASES = {"head": {"cabeca", "cabeça", "head"}, "body": {"corpo", "body"}, "tail": {"cauda", "tail"}}
+
+
+def part_of(name):
+    n = str(name).strip().lower()
+    for part, al in PART_ALIASES.items():
+        if n in al:
+            return part
+    return None
+
+
+def split_detections(res, n_animals=None):
+    """Separa animais e partes de um resultado do YOLO-seg.
+    Retorna lista de dicts {i, poly, conf, parts: {"head": poly, "body": poly, "tail": poly}} ordenada por confiança.
+    Com um modelo de uma classe só (versões antigas), todas as detecções são animais e parts fica vazio."""
+    if res.masks is None or res.boxes is None or len(res.masks.xy) == 0:
+        return []
+    names = getattr(res, "names", {}) or {}
+    cls = res.boxes.cls.int().cpu().tolist()
+    conf = res.boxes.conf.cpu().numpy()
+    polys = res.masks.xy
+    animals = [i for i in range(len(cls)) if part_of(names.get(cls[i], "")) is None and len(polys[i]) >= 3]
+    animals = sorted(animals, key=lambda i: -conf[i])[: n_animals or None]
+    out = [{"i": i, "poly": np.asarray(polys[i], np.float32), "conf": float(conf[i]), "parts": {}} for i in animals]
+    if not out:
+        return out
+    best = {}
+    for j in range(len(cls)):
+        part = part_of(names.get(cls[j], ""))
+        if part is None or len(polys[j]) < 3:
+            continue
+        c = np.asarray(polys[j], np.float32).mean(0)
+        # animal dono da parte: o que contém o centro da parte (ou o mais próximo)
+        dist = [cv2.pointPolygonTest(a["poly"].reshape(-1, 1, 2), (float(c[0]), float(c[1])), True) for a in out]
+        k = int(np.argmax(dist))
+        if dist[k] < -0.25 * np.sqrt(max(cv2.contourArea(out[k]["poly"]), 1.0)):
+            continue
+        if conf[j] > best.get((k, part), (-1, None))[0]:
+            best[(k, part)] = (conf[j], np.asarray(polys[j], np.float32))
+    for (k, part), (_, poly) in best.items():
+        out[k]["parts"][part] = poly
+    return out
+
+
+def apply_parts(k, parts):
+    """Usa a cabeça/cauda detectadas para decidir qual ponta é o nariz (muito mais confiável que só a forma)."""
+    if k is None or not parts:
+        return k
+    ends = (k["end_pos"], k["end_neg"])
+    head_side = 0
+    if "head" in parts:
+        hc = parts["head"].mean(0)
+        head_side = 1 if np.linalg.norm(hc - ends[0]) < np.linalg.norm(hc - ends[1]) else -1
+    if "tail" in parts:
+        tc = parts["tail"].mean(0)
+        t_head_side = -1 if np.linalg.norm(tc - ends[0]) < np.linalg.norm(tc - ends[1]) else 1
+        if head_side == 0:
+            head_side = t_head_side
+        elif t_head_side != head_side:
+            return k          # cabeça e cauda discordam: fica só a forma
+    if head_side:
+        k = dict(k)
+        k["tail_side"] = -head_side
+        k["side_w"] = 5.0
+        k["parts"] = parts
+    return k
+

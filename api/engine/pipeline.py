@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from .rodent_kp import mask_keypoints, orient_track, SlotAssigner
+from .rodent_kp import mask_keypoints, orient_track, SlotAssigner, split_detections, apply_parts
 from .mabe_features import (canonical_points, mouse_series, self_features, pair_features,
                             to_intervals, resolve_frame_overlaps)
 
@@ -437,14 +437,14 @@ def run_video(models: Models, video_path, out_dir, params: Params, progress: Pro
         if res.masks is not None and res.boxes is not None and res.boxes.id is not None:
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             ids = res.boxes.id.int().cpu().tolist()
-            confs = res.boxes.conf.cpu().numpy()
             dets, kd = [], {}
-            for i in np.argsort(-confs)[:params.n_animals]:
-                k = mask_keypoints(res.masks.xy[i])
+            for det in split_detections(res, params.n_animals):   # só animais; cabeça/cauda orientam o nariz
+                k = apply_parts(mask_keypoints(det["poly"]), det["parts"])
                 if k is None:
                     continue
+                i = det["i"]
                 dets.append((ids[i], k["center"]))
-                kd[ids[i]] = (k, res.masks.xy[i])
+                kd[ids[i]] = (k, det["poly"])
             for tid, s in slots.assign(f, dets).items():
                 k, poly = kd[tid]
                 kps_by_slot[s].append((f, k))
@@ -692,19 +692,15 @@ def run_image(models: Models, image_path, out_dir, params: Params, progress: Pro
     res = model.predict(_prep(img, params.thermal_to_gray), conf=params.conf, half=_half(), verbose=False)[0]
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     dets = []
-    if res.masks is not None:
-        confs = res.boxes.conf.cpu().numpy()
-        for i in np.argsort(-confs)[:max(params.n_animals, 1) * 3]:
-            poly = np.asarray(res.masks.xy[i], np.float32)
-            if len(poly) < 3:
-                continue
-            k = mask_keypoints(poly)
-            area = float(cv2.contourArea(poly))
-            (_, _), (rw, rh), _ = cv2.minAreaRect(poly)
-            mean, mx, npx = _mask_stats(gray, poly)
-            length = float(np.linalg.norm(k["end_pos"] - k["end_neg"])) if k else max(rw, rh)
-            dets.append({"conf": float(confs[i]), "poly": poly, "kp": k, "area_px": area, "length_px": length,
-                         "width_px": float(min(rw, rh)), "thermal_mean": mean, "thermal_max": mx})
+    for det in split_detections(res, max(params.n_animals, 1) * 3):
+        poly = det["poly"]
+        k = apply_parts(mask_keypoints(poly), det["parts"])
+        area = float(cv2.contourArea(poly))
+        (_, _), (rw, rh), _ = cv2.minAreaRect(poly)
+        mean, mx, npx = _mask_stats(gray, poly)
+        length = float(np.linalg.norm(k["end_pos"] - k["end_neg"])) if k else max(rw, rh)
+        dets.append({"conf": det["conf"], "poly": poly, "kp": k, "parts": det["parts"], "area_px": area, "length_px": length,
+                     "width_px": float(min(rw, rh)), "thermal_mean": mean, "thermal_max": mx})
     dets = dets[:params.n_animals] if params.n_animals else dets
     ppc, est = params.pix_per_cm, False
     if not ppc and dets:
@@ -717,6 +713,9 @@ def run_image(models: Models, image_path, out_dir, params: Params, progress: Pro
     for j, d in enumerate(dets, start=1):
         col = COLORS_BGR[(j - 1) % len(COLORS_BGR)]
         cv2.fillPoly(over, [d["poly"].astype(np.int32)], col)
+        for part, pc in (("head", (40, 40, 230)), ("tail", (230, 120, 30))):   # cabeça vermelha, cauda azul
+            if part in d["parts"]:
+                cv2.fillPoly(over, [d["parts"][part].astype(np.int32)], pc)
     vis = cv2.addWeighted(over, 0.38, img, 0.62, 0)
     for j, d in enumerate(dets, start=1):
         col = COLORS_BGR[(j - 1) % len(COLORS_BGR)]
@@ -736,6 +735,9 @@ def run_image(models: Models, image_path, out_dir, params: Params, progress: Pro
             "length_cm": d["length_px"] / ppc if ppc else None, "width_cm": d["width_px"] / ppc if ppc else None,
             "thermal_mean": d["thermal_mean"], "thermal_max": d["thermal_max"],
             "elongation": float(k["elong"]) if k else None,
+            "parts": sorted(d["parts"]),
+            "head_area_cm2": float(cv2.contourArea(d["parts"]["head"])) / ppc ** 2 if ppc and "head" in d["parts"] else None,
+            "tail_length_cm": float(max(cv2.minAreaRect(d["parts"]["tail"])[1])) / ppc if ppc and "tail" in d["parts"] else None,
             "polygon": d["poly"][:: max(1, len(d["poly"]) // 80)].round(1).tolist(),
         })
     cv2.imwrite(str(out / "imagem_anotada.jpg"), vis, [cv2.IMWRITE_JPEG_QUALITY, 92])
