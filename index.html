@@ -1303,7 +1303,7 @@ footer p{max-width:none}
     <div class="hero">
       <span class="pill neon"><span class="dot"></span>Plataforma inteligente de experimentação animal</span>
       <h1>Monitoramento inteligente para quem cuida de <span class="grad">roedores de laboratório</span></h1>
-      <p class="lead"><strong>Precisão Térmica e Visão Computacional para Biotérios Modernos.</strong><br>Substitua o monitoramento manual e invasivo por tampas inteligentes com termografia contínua, monitoramento dos comportamentos, microambiente, alimentação e o melhor tudo isso com microventilação HEPA e auditoria automatizada.</p>
+      <p class="lead"><strong>Precisão Térmica e Visão Computacional para Biotérios Modernos.</strong><br>Substitua o monitoramento manual e invasivo por tampas inteligentes com termografia contínua, monitoramento dos comportamentos, microambiente, alimentação, microventilação HEPA e o e o melhor tudo isso com auditoria automatizada, resultados durante a pesquisa, desenvolvidor para gerar facilidades e funcionalidades</p>
       <div class="cta">
         <a class="btn primary" href="#contato">Quero conversar sobre parceria</a>
         <a class="btn" href="#validacao">Explorar engenharia</a>
@@ -1313,8 +1313,8 @@ footer p{max-width:none}
         <canvas id="gl" aria-label="Modelo 3D do equipamento, arraste para girar"></canvas>
         <div class="vtop">
           <div class="tabs" role="tablist" aria-label="Versão do equipamento">
-            <button role="tab" id="tab-v2" aria-selected="true" type="button">V2 · 3D renderização</button>
-            <button role="tab" id="tab-v1" aria-selected="false" type="button">V1 · 3D renderização</button>
+            <button role="tab" id="tab-v2" aria-selected="true" type="button">V2</button>
+            <button role="tab" id="tab-v1" aria-selected="false" type="button">V1</button>
           </div>
           <div class="vright"><button class="vbtn" id="explode" type="button" aria-pressed="false" aria-label="Abrir peças"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Abrir peças</span></button><button class="vbtn gear" id="gear" type="button" aria-expanded="false" aria-controls="cfg" aria-label="Configurações do modelo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
         </div>
@@ -3166,7 +3166,7 @@ var frames=0;
 /* interface */
 var cap=document.getElementById('vcap'),leg=document.getElementById('legend');
 var CAP={v2:'V2 montada. Arraste para girar, escolha as peças na engrenagem, no canto superior direito, e use “Abrir peças” (o ícone de olho, no celular) para ver o conjunto desmontado. Malha simplificada para a web.',
- v1:'V1 montada, em PLA. V1 montada em PLA, na posição definida pelo autor no modelador 3D. Arraste para girar e marque as peças que quer ver.'};
+ v1:'V1 montada, em PLA. V1 montada em PLA, na posição definida pelo autor no modelador 3D. Arraste para girar e marque as peças que quer ver. Renderização 3D simplificada para a web.'};
 function legend(){leg.innerHTML='';var S=SETS[cur],order=[],byG={};
   S.parts.forEach(function(p){if(!byG[p.g]){byG[p.g]=[];order.push(p.g)}byG[p.g].push(p)});
   var boxes=[];
