@@ -1227,13 +1227,42 @@
       flex: 1
     }
 
-    .card.kag>.bh {
-      flex: 0 0 100%;
+    .funl {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0
+    }
+
+    .funb {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem
+    }
+
+    @media (max-width:820px) {
+      .funl {
+        display: contents
+      }
+
+      .funb {
+        order: 3;
+        grid-template-columns: 1fr
+      }
+    }
+
+    .movb {
       border-top: 1px solid var(--line);
+      margin-top: .4rem;
       padding-top: 1rem;
       display: grid;
-      gap: .9rem;
+      gap: .7rem;
       min-width: 0
+    }
+
+    .movb p b {
+      color: var(--fg)
     }
 
     .bh h4 {
@@ -1290,19 +1319,6 @@
 
     .bh a {
       color: var(--blue)
-    }
-
-    .card.kag {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.2rem;
-      flex-wrap: wrap
-    }
-
-    .kag>div:first-child {
-      flex: 1;
-      min-width: 260px
     }
 
     @container (max-width:600px) {
@@ -5146,6 +5162,125 @@
       animation: bounceInCelebrate 0.6s ease-out, pulseGlow 1.6s infinite 0.6s;
     }
 
+    .qzbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: .9rem;
+      margin-top: 1.4rem;
+      padding: .6rem 1.4rem .6rem .6rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7dffb0 0%, #39ff88 45%, #12e86b 100%);
+      color: #04210f;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 12px 30px -8px rgba(18, 232, 107, .75);
+      animation: qzpulse 2.4s ease-out infinite;
+      transition: transform .18s, filter .18s
+    }
+
+    .qzbtn:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.05)
+    }
+
+    .qzbtn:active {
+      transform: scale(.98)
+    }
+
+    .qzbtn:focus-visible {
+      outline: 3px solid var(--fg);
+      outline-offset: 3px
+    }
+
+    .qzbtn svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .qzic {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #04210f;
+      color: #39ff88
+    }
+
+    .qzic svg {
+      width: 25px;
+      height: 25px;
+      transition: transform .25s
+    }
+
+    .qzbtn:hover .qzic svg {
+      transform: rotate(-12deg) scale(1.1)
+    }
+
+    .qztx b {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2
+    }
+
+    .qztx small {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      line-height: 1.35
+    }
+
+    .qzar {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      transition: transform .25s
+    }
+
+    .qzbtn[aria-expanded="true"] {
+      animation: none
+    }
+
+    .qzbtn[aria-expanded="true"] .qzar {
+      transform: rotate(180deg)
+    }
+
+    @keyframes qzpulse {
+      0% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 12px 30px -8px rgba(18, 232, 107, .75), 0 0 0 0 rgba(18, 232, 107, .55)
+      }
+
+      70%,
+      100% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 12px 30px -8px rgba(18, 232, 107, .75), 0 0 0 16px rgba(18, 232, 107, 0)
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .qzbtn {
+        animation: none
+      }
+    }
+
+    @media (max-width:420px) {
+      .qzbtn {
+        gap: .7rem;
+        padding-right: 1rem
+      }
+
+      .qztx b {
+        font-size: 1.02rem
+      }
+    }
+
     .qzs {
       display: flex;
       flex-direction: column;
@@ -5301,6 +5436,163 @@
     }
   </style>
   <style>
+    .tstl {
+      display: flex;
+      flex-direction: column;
+      gap: .8rem
+    }
+
+    .tsth {
+      font-size: clamp(1.4rem, 3vw, 1.9rem)
+    }
+
+    .tst {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      transition: border-color .2s
+    }
+
+    .tst:hover,
+    .tst[open] {
+      border-color: var(--blue)
+    }
+
+    .tst>summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.3rem
+    }
+
+    .tst>summary::-webkit-details-marker {
+      display: none
+    }
+
+    .tst>summary:focus-visible,
+    .tstb:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: -3px;
+      border-radius: 22px
+    }
+
+    .tst>summary .ico {
+      flex: none
+    }
+
+    .tstt {
+      flex: 1;
+      min-width: 0
+    }
+
+    .tstt b {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      line-height: 1.25
+    }
+
+    .tstt small {
+      display: block;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.4;
+      margin-top: .15rem
+    }
+
+    .tstn {
+      flex: none;
+      color: var(--muted);
+      font-size: .85rem
+    }
+
+    .tstn>b {
+      color: var(--blue);
+      font-family: var(--display);
+      font-size: 1.35rem
+    }
+
+    .tstn .tag {
+      margin: 0
+    }
+
+    .tst[open] .galchev::before {
+      transform: translate(-50%, -20%) rotate(-135deg)
+    }
+
+    .tstb {
+      max-height: min(70vh, 680px);
+      overflow: auto;
+      border-top: 1px solid var(--line);
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted) transparent
+    }
+
+    .tstb>* {
+      flex: none
+    }
+
+    .tstb p {
+      color: var(--muted);
+      font-size: .96rem
+    }
+
+    .tstb .status {
+      margin-top: 0
+    }
+
+    .tstb .shot {
+      padding: 0;
+      border: 0
+    }
+
+    .tstb .shot img {
+      max-height: none
+    }
+
+    .tsts {
+      grid-template-columns: repeat(4, minmax(0, 1fr))
+    }
+
+    .tstb .matcompare {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 0
+    }
+
+    @media (max-width:760px) {
+      .tsts {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .tst>summary {
+        flex-wrap: wrap;
+        gap: .7rem .8rem;
+        padding: 1rem
+      }
+
+      .tstt {
+        flex: 1 1 calc(100% - 130px)
+      }
+
+      .tstn {
+        order: 4;
+        margin-left: calc(42px + .8rem)
+      }
+
+      .tstb {
+        padding: 1rem
+      }
+    }
+
     #downloads .dlg + .dlg {
       margin-top: 2.2rem
     }
@@ -5313,6 +5605,14 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem
+    }
+
+    #downloads .dlwide {
+      grid-column: 1 / -1
+    }
+
+    #downloads .card p b {
+      color: var(--fg)
     }
 
     #downloads .card h4 {
@@ -5695,10 +5995,16 @@
 
                 <!-- BOTÃO NO FINAL DO CARD -->
                 <div class="text-center pt-2 border-top">
-                  <button class="btn btn-primary btn-lg px-4 mt-3 rounded-pill shadow-sm" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#secaoCuriosidade" aria-expanded="false"
-                    aria-controls="secaoCuriosidade">
-                    <i class="bi bi-lightbulb me-2"></i>Testar Meu Conhecimento
+                  <button class="qzbtn" type="button" data-bs-toggle="collapse" data-bs-target="#secaoCuriosidade"
+                    aria-expanded="false" aria-controls="secaoCuriosidade">
+                    <span class="qzic" aria-hidden="true"><svg viewBox="0 0 24 24">
+                        <path d="M9 18h6M10 21h4" />
+                        <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" />
+                      </svg></span>
+                    <span class="qztx"><b>Testar Meu Conhecimento</b><small>2 perguntas rápidas</small></span>
+                    <svg class="qzar" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
                   </button>
                 </div>
 
@@ -5911,6 +6217,7 @@
             medindo três grupos de variáveis ao mesmo tempo</p>
         </div>
         <div class="fun">
+          <div class="funl">
           <div class="thermo" id="thermo">
             <div class="tstage">
               <canvas id="rat" aria-label="Rato em 3D visto por câmera térmica, ilustração animada"></canvas>
@@ -5942,6 +6249,24 @@
               relação ao controle, maior a inflamação (na imagem, o contraste do ponto quente foi realçado para ficar
               visível). A cada 30 s ele defeca e depois urina: as manchas quentes no piso ficam fora da medida de
               temperatura, mas entram na contagem</p>
+          </div>
+          <div class="funb">
+              <div class="card">
+                <div class="ico"><svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+                  </svg></div>
+                <h3>Ambiente</h3>
+                <p>Luz, som, temperatura e umidade dentro da caixa, registrados junto com o comportamento</p>
+              </div>
+              <div class="card">
+                <div class="ico"><svg viewBox="0 0 24 24">
+                    <path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10z" />
+                  </svg></div>
+                <h3>Dieta</h3>
+                <p>Consumo de alimento, de água e de ração de cada animal</p>
+              </div>
+          </div>
           </div>
           <div class="funlist">
             <div class="card">
@@ -5977,25 +6302,58 @@
                   tempo parado ou se levantar menos, podem ser sinais de dor ou desconforto, às vezes antes de ficarem
                   visíveis a olho nu
                 </p>
-                <P></P> Quando há mais de um animal na caixa, a ideia é registrar como eles se relacionam:
-                aproximação, farejar, higiene em conjunto, perseguição e briga. Isolamento ou agressividade fora do
-                normal também podem ser sinais de que algo mudou. Tudo isso é medido sem abrir a caixa e junto com a
-                temperatura, o que dá mais contexto a cada alteração</p>
-              </div>
-              <div class="card">
-                <div class="ico"><svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
-                  </svg></div>
-                <h3>Ambiente</h3>
-                <p>Luz, som, temperatura e umidade dentro da caixa, registrados junto com o comportamento</p>
-              </div>
-              <div class="card">
-                <div class="ico"><svg viewBox="0 0 24 24">
-                    <path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10z" />
-                  </svg></div>
-                <h3>Dieta</h3>
-                <p>Consumo de alimento, de água e de ração de cada animal</p>
+                <p>Quando há mais de um animal na caixa, a ideia é registrar como eles se relacionam: aproximação,
+                  farejar, higiene em conjunto, perseguição e briga. Isolamento ou agressividade fora do normal também
+                  podem ser sinais de que algo mudou. Tudo isso é medido sem abrir a caixa e junto com a temperatura, o
+                  que dá mais contexto a cada alteração</p>
+                <div class="bh movb">
+                  <p><b>O que a IA monitora:</b> 37 comportamentos, seguindo a lista da competição MABe do Kaggle
+                    (reconhecimento de ações sociais em camundongos). Esta etapa ainda não foi validada com os dados do
+                    equipamento</p>
+                  <details>
+                    <summary>11 pontos do corpo acompanhados</summary>
+                    <div class="chips"><span class="chip"><code>ear_left</code> orelha esq.</span><span
+                        class="chip"><code>ear_right</code> orelha dir.</span><span class="chip"><code>nose</code>
+                        nariz</span><span class="chip"><code>neck</code> pescoço</span><span
+                        class="chip"><code>body_center</code> centro do corpo</span><span
+                        class="chip"><code>lateral_left</code> lateral esq.</span><span
+                        class="chip"><code>lateral_right</code> lateral dir.</span><span class="chip"><code>hip_left</code>
+                        quadril esq.</span><span class="chip"><code>hip_right</code> quadril dir.</span><span
+                        class="chip"><code>tail_base</code> base da cauda</span><span class="chip"><code>tail_tip</code>
+                        ponta
+                        da cauda</span></div>
+                  </details>
+                  <details>
+                    <summary>11 comportamentos individuais <small>(o rato em 3D demonstra <b>rear</b> e
+                        <b>run</b>)</small></summary>
+                    <div class="chips"><span class="chip"><code>biteobject</code> morder objeto</span><span
+                        class="chip"><code>climb</code> escalar</span><span class="chip"><code>dig</code> cavar</span><span
+                        class="chip"><code>exploreobject</code> explorar objeto</span><span class="chip"><code>freeze</code>
+                        congelar</span><span class="chip"><code>genitalgroom</code> higiene genital</span><span
+                        class="chip"><code>huddle</code> encolher-se</span><span class="chip on"><code>rear</code>
+                        levantar</span><span class="chip"><code>rest</code> descansar</span><span
+                        class="chip on"><code>run</code> correr</span><span class="chip"><code>selfgroom</code>
+                        autolimpeza</span></div>
+                  </details>
+                  <details>
+                    <summary>26 comportamentos entre dois animais</summary>
+                    <div class="chips"><span class="chip"><code>allogroom</code></span><span
+                        class="chip"><code>approach</code></span><span class="chip"><code>attack</code></span><span
+                        class="chip"><code>attemptmount</code></span><span class="chip"><code>avoid</code></span><span
+                        class="chip"><code>chase</code></span><span class="chip"><code>chaseattack</code></span><span
+                        class="chip"><code>defend</code></span><span class="chip"><code>disengage</code></span><span
+                        class="chip"><code>dominance</code></span><span class="chip"><code>dominancegroom</code></span><span
+                        class="chip"><code>dominancemount</code></span><span class="chip"><code>ejaculate</code></span><span
+                        class="chip"><code>escape</code></span><span class="chip"><code>flinch</code></span><span
+                        class="chip"><code>follow</code></span><span class="chip"><code>intromit</code></span><span
+                        class="chip"><code>mount</code></span><span class="chip"><code>reciprocalsniff</code></span><span
+                        class="chip"><code>shepherd</code></span><span class="chip"><code>sniff</code></span><span
+                        class="chip"><code>sniffbody</code></span><span class="chip"><code>sniffface</code></span><span
+                        class="chip"><code>sniffgenital</code></span><span class="chip"><code>submit</code></span><span
+                        class="chip"><code>tussle</code></span></div>
+                  </details>
+                  <p><a href="#modulos-ia">Ver os módulos de IA em Downloads</a></p>
+                </div>
               </div>
             </div>
 
@@ -6091,69 +6449,6 @@
                 resultado parcial ajuda a acompanhar tendências e pontos finais humanitários, mas não substitui a
                 análise final do experimento</p>
             </div>
-          </div>
-        </div>
-        <div class="card kag" style="margin-top:1rem">
-          <div><span class="eyebrow">Base de dados aberta</span>
-            <h3 style="margin-top:.4rem">Thermal images of rats (mice) for segmentation</h3>
-            <p>Imagens térmicas biomédicas de ratos Wistar (Rattus norvegicus), publicadas no Kaggle em 2025 para
-              treinar modelos de inteligência artificial de segmentação e análise térmica</p>
-          </div>
-          <a class="btn"
-            href="https://www.kaggle.com/datasets/ronneiborges/thermal-images-of-rats-mice-for-segmentation"
-            target="_blank" rel="noopener">Abrir no Kaggle</a>
-          <div class="bh">
-            <p>Com essas imagens, o Biotério Forte vai medir cerca de 30 comportamentos do animal, seguindo a lista da
-              competição MABe do Kaggle (reconhecimento de ações sociais em camundongos): 11 comportamentos
-              individuais
-              e 26 entre dois animais. Como a imagem térmica pode ser convertida para preto e branco, a ideia é
-              alimentar o mesmo tipo de modelo de detecção usado nessa competição, a partir de um <a
-                href="https://www.kaggle.com/code/hutch1221/mabe-starter-inference-ja" target="_blank"
-                rel="noopener">notebook de referência</a>. Esta etapa está em planejamento e ainda não foi validada
-              com
-              os dados do equipamento</p>
-            <details>
-              <summary>11 pontos do corpo acompanhados</summary>
-              <div class="chips"><span class="chip"><code>ear_left</code> orelha esq.</span><span
-                  class="chip"><code>ear_right</code> orelha dir.</span><span class="chip"><code>nose</code>
-                  nariz</span><span class="chip"><code>neck</code> pescoço</span><span
-                  class="chip"><code>body_center</code> centro do corpo</span><span
-                  class="chip"><code>lateral_left</code> lateral esq.</span><span
-                  class="chip"><code>lateral_right</code> lateral dir.</span><span class="chip"><code>hip_left</code>
-                  quadril esq.</span><span class="chip"><code>hip_right</code> quadril dir.</span><span
-                  class="chip"><code>tail_base</code> base da cauda</span><span class="chip"><code>tail_tip</code>
-                  ponta
-                  da cauda</span></div>
-            </details>
-            <details>
-              <summary>11 comportamentos individuais <small>(o rato em 3D acima demonstra <b>rear</b> e
-                  <b>run</b>)</small></summary>
-              <div class="chips"><span class="chip"><code>biteobject</code> morder objeto</span><span
-                  class="chip"><code>climb</code> escalar</span><span class="chip"><code>dig</code> cavar</span><span
-                  class="chip"><code>exploreobject</code> explorar objeto</span><span class="chip"><code>freeze</code>
-                  congelar</span><span class="chip"><code>genitalgroom</code> higiene genital</span><span
-                  class="chip"><code>huddle</code> encolher-se</span><span class="chip on"><code>rear</code>
-                  levantar</span><span class="chip"><code>rest</code> descansar</span><span
-                  class="chip on"><code>run</code> correr</span><span class="chip"><code>selfgroom</code>
-                  autolimpeza</span></div>
-            </details>
-            <details>
-              <summary>26 comportamentos entre dois animais</summary>
-              <div class="chips"><span class="chip"><code>allogroom</code></span><span
-                  class="chip"><code>approach</code></span><span class="chip"><code>attack</code></span><span
-                  class="chip"><code>attemptmount</code></span><span class="chip"><code>avoid</code></span><span
-                  class="chip"><code>chase</code></span><span class="chip"><code>chaseattack</code></span><span
-                  class="chip"><code>defend</code></span><span class="chip"><code>disengage</code></span><span
-                  class="chip"><code>dominance</code></span><span class="chip"><code>dominancegroom</code></span><span
-                  class="chip"><code>dominancemount</code></span><span class="chip"><code>ejaculate</code></span><span
-                  class="chip"><code>escape</code></span><span class="chip"><code>flinch</code></span><span
-                  class="chip"><code>follow</code></span><span class="chip"><code>intromit</code></span><span
-                  class="chip"><code>mount</code></span><span class="chip"><code>reciprocalsniff</code></span><span
-                  class="chip"><code>shepherd</code></span><span class="chip"><code>sniff</code></span><span
-                  class="chip"><code>sniffbody</code></span><span class="chip"><code>sniffface</code></span><span
-                  class="chip"><code>sniffgenital</code></span><span class="chip"><code>submit</code></span><span
-                  class="chip"><code>tussle</code></span></div>
-            </details>
           </div>
         </div>
       </section>
@@ -6481,20 +6776,35 @@
         </div>
       </section>
 
-      <section id="validacao">
-        <div class="proof">
-          <div>
-            <span class="eyebrow">Validação</span>
-            <h2 style="margin-top:.9rem">Cada peça foi simulada antes de ser impressa</h2>
-            <p style="color:var(--muted);margin-top:1rem">Rodamos análise de elementos finitos nas 27 peças da versão 2,
-              cada uma com duas cargas de uso. O solver é próprio, em Python, aberto e verificado contra solução
-              analítica de viga</p>
-            <div class="stats">
+      <section id="validacao" style="padding-bottom:0">
+        <div class="head" style="margin-bottom:0">
+          <span class="eyebrow">Validação</span>
+          <h2>Cada peça foi simulada antes de ser impressa</h2>
+          <p>Rodamos análise de elementos finitos nas 27 peças da versão 2, cada uma com duas cargas de uso. O solver é
+            próprio, em Python, aberto e verificado contra solução analítica de viga</p>
+        </div>
+        <div class="stats tsts">
               <div class="stat"><b>27</b><span>peças analisadas</span></div>
               <div class="stat"><b>56</b><span>casos de carga simulados</span></div>
               <div class="stat"><b>46</b><span>casos com coeficiente de segurança ≥ 2</span></div>
               <div class="stat"><b>0,46%</b><span>erro do solver na viga de referência, malha fina</span></div>
             </div>
+      </section>
+
+      <section id="resultados" style="padding-top:2.6rem">
+        <div class="head" style="margin-bottom:1.4rem">
+          <span class="eyebrow">Resultados</span>
+          <h3 class="tsth">Escolha um teste para ver os detalhes</h3>
+        </div>
+        <div class="tstl">
+          <details class="tst" name="testes" id="teste-conjunto">
+            <summary>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></svg></span>
+              <span class="tstt"><b>Teste em conjunto</b><small>As peças da V2 lado a lado, coloridas pela tensão de cada uma</small></span>
+              <span class="tstn"><b>27</b> peças</span>
+              <span class="galchev" aria-hidden="true"></span>
+            </summary>
+            <div class="tstb" tabindex="0" role="region" aria-label="Teste em conjunto">
             <div class="status">
               <div><span class="tag ok">Validado</span><span>Estrutura geral, funil do bebedouro, tubos, cesto e demais
                   peças dentro da folga prevista</span></div>
@@ -6502,40 +6812,31 @@
                   e está sendo redesenhada. O fecho rápido não será impresso: será comprado pronto, em aço
                   inoxidável</span></div>
             </div>
-          </div>
           <figure class="shot">
             <div class="tabs" role="tablist" aria-label="Conjunto de imagens" style="margin:.2rem 0 .8rem .2rem">
               <button type="button" role="tab" id="cj1" aria-selected="true">Conjunto 1</button>
               <button type="button" role="tab" id="cj2" aria-selected="false">Conjunto 2</button>
             </div>
             <img id="cjimg" alt="Peças da versão 2 coloridas por tensão de von Mises sobre a geometria deformada"
-              src="sim/conjunto_1.jpg">
+              src="sim/conjunto_1.jpg" loading="lazy">
             <figcaption id="cjcap">Conjunto 1: tensão de von Mises nas peças da V2 (ABS), simulada pelo solver aberto do
               projeto</figcaption>
           </figure>
-        </div>
-      </section>
-
-
-      <section id="resultados">
-        <div class="head">
-          <span class="eyebrow">Resultados</span>
-          <h2>As 56 simulações, caso a caso</h2>
+            </div>
+          </details>
+          <details class="tst" name="testes" id="teste-unitario">
+            <summary>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5" /></svg></span>
+              <span class="tstt"><b>Teste unitário</b><small>Cada peça, caso a caso, com imagem ampliada, apoios e forças</small></span>
+              <span class="tstn"><b>56</b> simulações</span>
+              <span class="galchev" aria-hidden="true"></span>
+            </summary>
+            <div class="tstb" tabindex="0" role="region" aria-label="Teste unitário">
           <p>Cada peça foi testada com duas cargas de uso, A e B, e mais dois casos de montagem verificaram o encaixe
             rápido: a aba (batentes) do tubo do bebedouro e os suportes que prendem o fecho na carenagem. As cores
             mostram a tensão de von Mises sobre a peça deformada. A folga é o escoamento do ABS (40 MPa) dividido pela
             tensão de pico: abaixo de 1 a peça cederia, entre 1 e 2 fica abaixo da meta de projeto. Ao abrir uma imagem,
             o botão <b>Apoios e forças</b> mostra onde a peça foi fixada e onde cada carga foi aplicada</p>
-        </div>
-        <details class="galbox" id="galbox">
-          <summary>
-            <span class="galhero"><img src="sim/destaque.jpg"
-                alt="Mapa de tensão de von Mises do protetor da placa sob 100 N no topo" loading="lazy"><span
-                class="galtag">Protetor da placa · 100 N no topo · folga 18</span></span>
-            <span class="galbar"><span><b class="grad">Ver as 56 simulações</b><small>Clique para abrir a galeria com
-                  filtros e imagens ampliadas</small></span><span class="galchev" aria-hidden="true"></span></span>
-          </summary>
-          <div class="galbody">
             <div class="gtools" id="gtools" role="group" aria-label="Filtros">
               <button type="button" data-f="all" aria-pressed="true">Todas</button>
               <button type="button" data-f="A" aria-pressed="false">Carga A</button>
@@ -6544,12 +6845,18 @@
               <span class="gcount" id="gcount"></span>
             </div>
             <div class="gal" id="gal"></div>
-          </div>
-        </details>
-        <div class="card matcompare" id="matcompare">
+            </div>
+          </details>
+          <details class="tst" name="testes" id="calculadora-3d">
+            <summary>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15v2.5M8.5 18h.01M12 18h.01" /></svg></span>
+              <span class="tstt"><b>Calculadora de impressão 3D</b><small>Compare PLA, PETG e outros materiais com o ABS antes de imprimir</small></span>
+              <span class="tstn"><b>6</b> materiais</span>
+              <span class="galchev" aria-hidden="true"></span>
+            </summary>
+            <div class="tstb" tabindex="0" role="region" aria-label="Calculadora de impressão 3D">
+        <div class="matcompare" id="matcompare">
           <div>
-            <span class="eyebrow">Materiais de impress&atilde;o</span>
-            <h3><span class="grad verde">Compare outros materiais com o ABS</span></h3>
             <p>Escolha uma pe&ccedil;a e um material para estimar a mudan&ccedil;a na resist&ecirc;ncia e na
               flexibilidade</p>
           </div>
@@ -6590,9 +6897,16 @@
               href="https://www.3dxtech.com/products/thermax-ppsu-1" target="_blank" rel="noopener">PPSU</a>. Use os
             dados do fabricante do filamento que ser&aacute; impresso.</p>
         </div>
-        <div class="card" id="ar" style="margin-top:1.4rem;gap:.7rem">
-          <div><span class="tag ok">Concluído</span></div>
-          <h3>Fluxo de ar simulado com o filtro HEPA</h3>
+            </div>
+          </details>
+          <details class="tst" name="testes" id="ar">
+            <summary>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h11a2.8 2.8 0 1 0-2.8-2.8M3 13h15a2.8 2.8 0 1 1-2.8 2.8M3 17h7.5a2.2 2.2 0 1 1-2.2 2.2" /></svg></span>
+              <span class="tstt"><b>Simulação de fluidos</b><small>O ar dentro da V2, com o filtro HEPA limpo e saturado</small></span>
+              <span class="tstn"><b>4</b> cenários</span>
+              <span class="galchev" aria-hidden="true"></span>
+            </summary>
+            <div class="tstb" tabindex="0" role="region" aria-label="Simulação de fluidos">
           <p>Simulamos no OpenFOAM o ar passando por dentro da V2, com o filtro HEPA modelado como meio poroso. Foram
             quatro cenários: ventilação positiva e negativa, cada uma com o filtro limpo e com o filtro saturado, sempre
             a 28,7 L/min (cerca de 20 trocas de ar por hora)</p>
@@ -6611,25 +6925,20 @@
           <p><b>Ventilação negativa</b> A pressão interna fica abaixo da sala, como deve ser para contenção, mas o ar
             perto do fundo quase não se move (mediana de 0,1 cm/s). A solução proposta é puxar o ar por uma abertura na
             parte de baixo da caixa, aproveitando a abertura inferior que muitas caixas já têm.</p>
-          <details class="galbox" id="galar" style="margin-top:.6rem">
-            <summary>
-              <span class="galhero"><img src="sim/ar/destaque_ar.jpg"
-                  alt="Linhas de corrente do ar dentro da V2 em ventilação positiva, coloridas pela velocidade"
-                  loading="lazy"><span class="galtag">Ventilação positiva · filtro limpo · 28,7 L/min</span></span>
-              <span class="galbar"><span><b>Ver as simulações do ar</b><small>Os quatro cenários, a velocidade na altura
-                    dos animais e o difusor</small></span><span class="galchev" aria-hidden="true"></span></span>
-            </summary>
-            <div class="galbody">
-              <div class="gal" id="galar2"></div>
-            </div>
-          </details>
+          <div class="gal" id="galar2"></div>
           <div class="chips"><span class="chip">OpenFOAM</span><span class="chip">Ventilação positiva sem
               difusor</span><span class="chip">Ventilação negativa</span><span class="chip">Filtro HEPA limpo e
               saturado</span><span class="chip">Difusor de encaixe</span></div>
-        </div>
-        <div class="card" style="margin-top:1rem;gap:.7rem">
-          <div><span class="tag wip">Em andamento</span></div>
-          <h3>Testes da placa e isolamento térmico</h3>
+            </div>
+          </details>
+          <details class="tst" name="testes" id="teste-placa">
+            <summary>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5" /></svg></span>
+              <span class="tstt"><b>Testes da placa</b><small>Isolamento térmico para permitir a esterilização em autoclave</small></span>
+              <span class="tstn"><span class="tag wip">Em andamento</span></span>
+              <span class="galchev" aria-hidden="true"></span>
+            </summary>
+            <div class="tstb" tabindex="0" role="region" aria-label="Testes da placa">
           <p>Nesta mesma etapa haverá testes com a placa eletrônica. Estamos desenvolvendo um isolamento térmico para
             proteger a placa e os sensores, com o objetivo de permitir que o conjunto seja esterilizado em autoclave.
             Esse isolamento ainda está em fase de desenvolvimento e será validado nos ensaios.</p>
@@ -6646,6 +6955,8 @@
           <div class="chips"><span class="chip">Testes da placa</span><span class="chip">Isolamento térmico</span><span
               class="chip">Material isolante</span><span class="chip">Sensores industriais</span><span
               class="chip">Compatível com autoclave (em desenvolvimento)</span></div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -6713,6 +7024,22 @@
                 <a class="btn dlb" data-file="downloads/software/sistema-frontend.zip" data-nome="front-end do sistema"><svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
                   </svg><span>Front-end</span> <small>Em breve</small></a>
+              </div>
+            </div>
+            <div class="card dlwide" id="modulos-ia">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><circle cx="5" cy="5.5" r="2" /><circle cx="19" cy="5.5" r="2" /><circle cx="5" cy="18.5" r="2" /><circle cx="19" cy="18.5" r="2" /><path d="M9.8 10L6.5 6.9M14.2 10l3.3-3.1M9.8 14l-3.3 3.1M14.2 14l3.3 3.1" /></svg></span>
+              <h4>Módulos de IA</h4>
+              <p><b>Thermal images of rats (mice) for segmentation.</b> Base de dados aberta com imagens térmicas biomédicas de ratos Wistar (Rattus norvegicus), para treinar modelos de inteligência artificial de segmentação e análise térmica.</p>
+             <p class="dldt">Publicado no Kaggle em 2025</p>
+              <div class="dlbs">
+                <a class="btn dlb" href="https://www.kaggle.com/datasets/ronneiborges/thermal-images-of-rats-mice-for-segmentation"
+                  target="_blank" rel="noopener" aria-label="Abrir a base de dados no Kaggle, em nova aba"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
+                  </svg><span>Abrir no Kaggle</span></a>
+                <a class="btn dlb" href="https://www.kaggle.com/code/hutch1221/mabe-starter-inference-ja" target="_blank"
+                  rel="noopener" aria-label="Abrir o notebook de referência no Kaggle, em nova aba"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
+                  </svg><span>Notebook de referência</span></a>
               </div>
             </div>
           </div>
@@ -8973,7 +9300,7 @@
       var sec = document.getElementById('downloads'); if (!sec || !window.fetch || location.protocol === 'file:') return;
       function tam(n) { return n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB' }
       function ver() {
-        [].forEach.call(sec.querySelectorAll('.dlb'), function (a) {
+        [].forEach.call(sec.querySelectorAll('.dlb[data-file]'), function (a) {
           var f = a.getAttribute('data-file');
           fetch(f, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
             if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
@@ -8986,6 +9313,25 @@
       if (!window.IntersectionObserver) return ver();
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting })) { io.disconnect(); ver() } }, { rootMargin: '600px' });
       io.observe(sec)
+    })();
+  </script>
+
+  <script>
+    /* Testes: um aberto por vez, com o cabeçalho do cartão sempre visível ao abrir. */
+    (function () {
+      var L = [].slice.call(document.querySelectorAll('.tst'));
+      function topo(d) {
+        var hd = document.querySelector('header.nav'), off = hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight + 12 : 12, y = d.getBoundingClientRect().top;
+        if (y < off || y > innerHeight * .2) window.scrollTo({ top: y + window.pageYOffset - off, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+      }
+      L.forEach(function (d) {
+        d.addEventListener('toggle', function () {
+          if (!d.open) return; L.forEach(function (x) { if (x !== d) x.open = false });
+          d.querySelector('.tstb').scrollTop = 0; requestAnimationFrame(function () { topo(d) })
+        })
+      });
+      function hash() { var d = document.getElementById(location.hash.slice(1)); if (d && d.classList.contains('tst')) d.open = true }
+      addEventListener('hashchange', hash); hash()
     })();
   </script>
 

@@ -145,7 +145,7 @@ bioterio/
   </tr>
   <tr>
     <td align="center"><img src="equipe/leonardo.jpg" width="90" height="90" alt=""><br><b>Leonardo Rodrigues</b><br><sub>Engenharia de software</sub></td>
-    <td align="center"><img src="equipe/lucas.jpg" width="90" height="90" alt=""><br><b>Lucas Kriesel Sperotto</b><br><sub>Colaborador, impressão 3D</sub></td>
+    <td align="center"><img src="equipe/lucas.jpg" width="90" height="90" alt=""><br><b>Lucas Kriesel Sperotto</b><br><sub>Colaborador</sub></td>
     <td align="center"><img src="equipe/paulo.jpg" width="90" height="90" alt=""><br><b>Paulo Henderson</b><br><sub>Demonstração em eventos</sub></td>
     <td></td>
   </tr>
