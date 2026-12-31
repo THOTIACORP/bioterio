@@ -1,0 +1,35 @@
+﻿TERMO DE USO - BIOTÉRIO FORTE
+Aberto somente para pesquisa
+
+Copyright (c) 2026 Ronnei Borges Peres
+
+Este termo vale para os manuais, os programas (firmware, back-end e front-end)
+e os arquivos 3D do Biotério Forte.
+
+1. O que é permitido
+   Baixar, usar, estudar, reproduzir e modificar o material para fins de
+   pesquisa científica.
+
+2. O que depende de autorização
+   Qualquer outro uso, inclusive vender, fabricar para venda, licenciar ou
+   incluir o material em produto ou serviço comercial, depende de autorização
+   prévia e por escrito do autor.
+
+3. Repasse
+   Quem repassar o material, original ou modificado, deve mantê-lo sob este
+   mesmo termo e incluir este arquivo.
+
+4. Direitos reservados
+   Este termo não transfere a propriedade do material nem concede direitos
+   sobre patentes, marcas ou desenhos industriais além do uso descrito no
+   item 1.
+
+5. Componentes de terceiros
+   Bibliotecas e programas de terceiros incluídos no material, como React e o
+   núcleo Arduino, seguem as próprias licenças.
+
+6. Sem garantia
+   O Biotério Forte é um protótipo em validação e não é um produto
+   certificado. O material é fornecido no estado em que se encontra.
+
+Contato para autorização: founder@thotiacorp.com.br
