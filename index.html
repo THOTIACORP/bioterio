@@ -5158,6 +5158,100 @@
       vertical-align: middle;
     }
   </style>
+  <style>
+    #downloads .dlg + .dlg {
+      margin-top: 2.2rem
+    }
+
+    #downloads .dlg > h3 {
+      margin-bottom: .9rem
+    }
+
+    #downloads .dlgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem
+    }
+
+    #downloads .card h4 {
+      color: var(--fg);
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: .2rem 0 0
+    }
+
+    #downloads .card p {
+      text-align: left;
+      hyphens: manual;
+      -webkit-hyphens: manual
+    }
+
+    #downloads .dlbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-top: auto;
+      padding-top: .5rem
+    }
+
+    #downloads .dlb {
+      color: var(--muted);
+      background: var(--chip);
+      border-color: transparent;
+      cursor: default;
+      transform: none
+    }
+
+    #downloads .dlb small {
+      font-size: .8rem;
+      font-weight: 500
+    }
+
+    #downloads .dlb svg {
+      display: none;
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    #downloads .dlb[href] {
+      color: var(--accent-fg);
+      background: var(--accent);
+      cursor: pointer
+    }
+
+    #downloads .dlb[href]:hover {
+      transform: translateY(-1px)
+    }
+
+    #downloads .dlb[href] svg {
+      display: block
+    }
+
+    @media (min-width:761px) and (max-width:1139px) {
+      header.nav .navlinks .navin {
+        gap: .1rem
+      }
+
+      header.nav .navlinks a {
+        padding-inline: .25rem;
+        font-size: .75rem
+      }
+    }
+
+    @media (max-width:640px) {
+      #downloads .dlgrid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -5200,7 +5294,11 @@
               aria-hidden="true">
               <path d="M4 20h16" />
               <path d="M7 16.5V11M12 16.5V6.5M17 16.5v-8" />
-            </svg><span>Resultados</span></a><a href="#parcerias"><svg class="ni" viewBox="0 0 24 24"
+            </svg><span>Resultados</span></a><a href="#downloads"><svg class="ni" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5" />
+              <path d="M4 16.5v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg><span>Downloads</span></a><a href="#parcerias"><svg class="ni" viewBox="0 0 24 24"
               aria-hidden="true">
               <circle cx="9" cy="8" r="3.2" />
               <path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
@@ -6508,6 +6606,94 @@
           <div class="chips"><span class="chip">Testes da placa</span><span class="chip">Isolamento térmico</span><span
               class="chip">Material isolante</span><span class="chip">Sensores industriais</span><span
               class="chip">Compatível com autoclave (em desenvolvimento)</span></div>
+        </div>
+      </section>
+
+      <section id="downloads">
+        <div class="head">
+          <span class="eyebrow">Downloads</span>
+          <h2>Manuais, softwares e <span class="grad">arquivos 3D</span></h2>
+          <p>Baixe o material para montar, instalar e usar o Biotério Forte. O que ainda não foi publicado aparece como
+            “Em breve”.</p>
+        </div>
+        <!-- Cada botão é liberado sozinho quando o arquivo indicado em data-file existe no site. Veja downloads/LEIA-ME.md -->
+        <div class="dlg">
+          <h3>Manuais</h3>
+          <div class="dlgrid">
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.5-8.5" /><path d="M14.5 6.5a4 4 0 0 1 4.8-3l-2.6 2.6 1.2 1.2 2.6-2.6a4 4 0 0 1-1 6.8" /></svg></span>
+              <h4>Manual do técnico</h4>
+              <p>Para quem monta, instala e faz a manutenção do equipamento.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/manuais/manual-tecnico.pdf" data-nome="manual do técnico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Baixar PDF</span> <small>Em breve</small></a>
+              </div>
+            </div>
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5z" /><path d="M12 6.5V20" /></svg></span>
+              <h4>Manual do usuário</h4>
+              <p>Para quem usa o equipamento na rotina do biotério.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/manuais/manual-usuario.pdf" data-nome="manual do usuário"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Baixar PDF</span> <small>Em breve</small></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dlg">
+          <h3>Softwares</h3>
+          <div class="dlgrid">
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /><rect x="9.5" y="9.5" width="5" height="5" rx="1" /><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5" /></svg></span>
+              <h4>Firmware da placa</h4>
+              <p>Programas do Arduino Nano e do ESP32-CAM, já compilados e com o código-fonte.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/software/firmware-placa.zip" data-nome="firmware da placa"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Baixar firmware</span> <small>Em breve</small></a>
+              </div>
+            </div>
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" /><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8" /></svg></span>
+              <h4>Sistema de recepção e armazenamento</h4>
+              <p>O back-end roda no próprio equipamento: recebe as leituras dos sensores, guarda as mais recentes e envia pela rede. O front-end é o painel aberto no navegador, que mostra, grava e exporta os dados.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/software/sistema-backend.zip" data-nome="back-end do sistema"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Back-end</span> <small>Em breve</small></a>
+                <a class="btn dlb" data-file="downloads/software/sistema-frontend.zip" data-nome="front-end do sistema"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Front-end</span> <small>Em breve</small></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dlg">
+          <h3>Arquivos 3D</h3>
+          <div class="dlgrid">
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20.5V4h14v16.5M3 20.5h18M5 8h14" /><path d="M10.5 8v2.5L12 12l1.5-1.5V8M9 20.5V16h6v4.5" /></svg></span>
+              <h4>Impressoras pequenas</h4>
+              <p>Peças grandes divididas em segmentos, para imprimir em mesas menores e montar depois.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/3d/impressoras-pequenas.zip" data-nome="arquivos 3D para impressoras pequenas"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Baixar arquivos</span> <small>Em breve</small></a>
+              </div>
+            </div>
+            <div class="card">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></svg></span>
+              <h4>Impressoras grandes ou injetoras</h4>
+              <p>Peças inteiras, para impressoras de mesa grande ou como base para produção por injeção.</p>
+              <div class="dlbs">
+                <a class="btn dlb" data-file="downloads/3d/impressoras-grandes-injetoras.zip" data-nome="arquivos 3D para impressoras grandes ou injetoras"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 20h16" />
+                  </svg><span>Baixar arquivos</span> <small>Em breve</small></a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -7852,6 +8038,8 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; var id = a.getAttribute('href').slice(1), el = id === 'topo' ? null : document.getElementById(id);
       e.preventDefault(); var hd = document.querySelector('header.nav'), off = (hd && getComputedStyle(hd).position === 'sticky') ? 74 : 8, y = el ? el.getBoundingClientRect().top + window.pageYOffset - off : 0;
+      /* no celular, desconta a altura do menu aberto, que fecha durante a rolagem */
+      var mn = a.closest('#navlinks'); if (el && mn && matchMedia('(max-width:760px)').matches) y -= mn.offsetHeight;
       try { window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) } catch (_) { window.scrollTo(0, y) }
     });
     (function () {
@@ -8727,6 +8915,28 @@
         var p = n * mi / 1440 * 100; document.getElementById('mvc').textContent = (p < 1 ? f(p, 1) : f(Math.round(p))) + '%'
       }
       [r, b, m].forEach(function (e) { e.addEventListener('input', u) }); u()
+    })();
+  </script>
+
+  <script>
+    /* Downloads: verifica se cada arquivo já está publicado e só então libera o botão. */
+    (function () {
+      var sec = document.getElementById('downloads'); if (!sec || !window.fetch || location.protocol === 'file:') return;
+      function tam(n) { return n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB' }
+      function ver() {
+        [].forEach.call(sec.querySelectorAll('.dlb'), function (a) {
+          var f = a.getAttribute('data-file');
+          fetch(f, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+            if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
+            var n = +r.headers.get('content-length'), s = a.querySelector('small');
+            a.href = f; a.setAttribute('download', ''); a.setAttribute('aria-label', 'Baixar ' + a.getAttribute('data-nome'));
+            if (n) s.textContent = tam(n); else s.remove()
+          }).catch(function () { })
+        })
+      }
+      if (!window.IntersectionObserver) return ver();
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting })) { io.disconnect(); ver() } }, { rootMargin: '600px' });
+      io.observe(sec)
     })();
   </script>
 
